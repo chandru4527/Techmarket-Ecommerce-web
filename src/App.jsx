@@ -1,8 +1,9 @@
 import React from 'react'
 import { RouterProvider } from "react-router-dom";
 
+import routers from './routes/router';
 
-import routers from './routes/router'
+import Modal from "./components/Modal";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -19,6 +20,8 @@ const App = () => {
         closeOnClick
         draggable={true}
       />
+
+      <Modal/>
     </>
   )
 }

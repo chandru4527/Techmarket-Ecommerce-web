@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post, patch, del } from "../../api/axios";
 import Endpoints from "../../api/Endpoints";
 
-const AUTH_USER_KEY = ["auth", "user", "admin"];
+const AUTH_USER_KEY = ["auth",];
 
 export const useUpdateProfile = () => {
     const queryClient = useQueryClient();

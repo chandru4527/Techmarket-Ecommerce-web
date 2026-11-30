@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post } from "../api/axios";
 import Endpoints from "../api/Endpoints";
 
-const AUTH_USER_KEY = ["auth", "user", "admin"];
+const AUTH_USER_KEY = ["auth"];
 
 // use current user
 export const useCurrentUser = () => useQuery({
@@ -68,9 +68,12 @@ export const useLogout = () => {
 
     return useMutation({
         mutationFn: () => post(Endpoints.LOGOUT),
-        onSuccess: () => {
+        onSuccess: async () => {
+            await queryClient.cancelQueries({
+                queryKey: AUTH_USER_KEY,
+            });
+
             queryClient.setQueryData(AUTH_USER_KEY, null);
-            queryClient.removeQueries({ queryKey: AUTH_USER_KEY });
         },
     });
 };

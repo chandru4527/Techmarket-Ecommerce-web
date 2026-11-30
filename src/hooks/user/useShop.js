@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 
 import { get, post, put, patch } from "../../api/axios";
-import Endpoints from "../../api/apiEndpoints";
+import Endpoints from "../../api/Endpoints";
 
 // Get All Products
 export const useAllProducts = (params = {}) => useInfiniteQuery({

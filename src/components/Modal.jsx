@@ -7,7 +7,7 @@ import { MdClose } from "react-icons/md";
 import Button from "./Button";
 
 // store
-import useModalStore from "../store/modalStore.js";
+import useModalStore from "../store/useModalStore.js";
 
 // theme
 import theme from "../theme/theme.js";

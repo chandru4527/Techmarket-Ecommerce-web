@@ -13,10 +13,11 @@ const Endpoints = {
     // Admin
     DASHBOARD_STATS: "/admin/dashboard",
     USERS: "/admin/users",
+    USERS_ID: (id) => `/admin/users/${id}`,
     BANNERS_ADMIN: '/admin/banners',
 
 
-    
+
     // User
     PROFILE: "/user/profile",
     CHANGE_PASSWORD: "/user/change-password",
@@ -24,7 +25,7 @@ const Endpoints = {
     BANNERS: "/user/banners",
 
     PRODUCTS: "/user/products",
-    PRODUCTS_ID:(id) => `/user/products/${id}`,
+    PRODUCTS_ID: (id) => `/user/products/${id}`,
     BRANDS: "/user/brands",
     CATEGORIES: "/user/categories",
 

@@ -23,7 +23,7 @@ const theme = {
     danger: "text-red-600",
     info: "text-sky-600",
 
-    gradient: "bg-linear-to-b ",
+   gradient: "bg-linear-to-b from-[#015BFA] via-[#0345C5] via-50% to-[#061336]",
 };
 
 export default theme;

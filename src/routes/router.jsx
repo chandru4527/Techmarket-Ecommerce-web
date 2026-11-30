@@ -30,7 +30,9 @@ import ChangePassword from "../pages/user/ChangePassword";
 import Dashboard from "../pages/admin/Dashboard";
 import Users from "../pages/admin/Users";
 import Products from "../pages/admin/Products";
+import Banners from "../pages/admin/Banners";
 import AdminProfile from "../pages/admin/AdminProfile";
+import About from "../pages/admin/About";
 
 // Not Found
 import NotFound from "../pages/notfound/NotFound";
@@ -152,6 +154,20 @@ const router = createBrowserRouter([
             element: <AdminProfile />,
             handle: {
               title: "Profile",
+            },
+          },
+          {
+            path: "banners",
+            element: <Banners />,
+            handle: {
+              title: "Banner Management",
+            },
+          },
+          {
+            path: "about",
+            element: <About />,
+            handle: {
+              title: "About",
             },
           },
         ],
