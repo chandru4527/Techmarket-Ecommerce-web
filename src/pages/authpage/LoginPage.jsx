@@ -93,7 +93,7 @@ const LoginPage = () => {
       <div className="grid min-h-screen w-full bg-white shadow-xl shadow-blue-900/5 lg:grid-cols-2">
 
         {/* Left Side - Branding */}
-        <div className="relative hidden min-h-screen overflow-hidden bg-[url('https://res.cloudinary.com/dhlflr2cc/image/upload/v1794842536/login_2_jjoktl.png')] bg-cover bg-center bg-no-repeat p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <div className="relative hidden min-h-screen overflow-hidden bg-[url('https://res.cloudinary.com/dhlflr2cc/image/upload/v1795768574/login_2_mfkahj.webp')] bg-cover bg-center bg-no-repeat p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
 
           <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#015BFA]/30 blur-3xl" />
           <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[#00D9D9]/20 blur-3xl" />
@@ -275,7 +275,9 @@ const LoginPage = () => {
 
               <Button
                 type="submit"
-                text={isPending ? "Signing In..." : "Sign In"}
+                loading={isPending}
+                loadingText="Signing in..."
+                text="Sign In"
                 icon={MdArrowForward}
                 iconPosition="end"
                 disabled={isPending}

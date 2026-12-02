@@ -8,12 +8,15 @@ const Endpoints = {
     GET_ME: "/auth/me",
 
     // Media
-    UPLOAD_IMAGE: "/media/upload-image",
+    UPLOAD_IMAGE: "/media/upload",
+    UPLOAD_MULTIPLE_IMAGES: "/media/upload-multiple",
 
     // Admin
     DASHBOARD_STATS: "/admin/dashboard",
     USERS: "/admin/users",
-    USERS_ID: (id) => `/admin/users/${id}`,
+    SUB_ADMINS: "/admin/sub-admins",
+    PRODUCTS_ADMIN: "/admin/products",
+    CATEGORIES_ADMIN: "/admin/categories",
     BANNERS_ADMIN: '/admin/banners',
 
 

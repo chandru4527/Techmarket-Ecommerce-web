@@ -2,18 +2,26 @@ import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 // Lucide Icons
-import { Heart, ShoppingBag, UserRound, Menu, X, Tag,} from "lucide-react";
+import { Heart, ShoppingBag, UserRound, Menu, X, Tag, } from "lucide-react";
 
 // Components
 import Image from "../../components/media/Image";
 import Input from "../../components/forms/Input";
 import Button from "../../components/Button";
 
+// hooks
+import { useCurrentUser } from "../../hooks/useAuth";
+
+// image 
+import images from "../../theme/images";
+
 const Header = () => {
-  
+
   const navigate = useNavigate();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const { data: user, isLoading } = useCurrentUser();
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -23,8 +31,6 @@ const Header = () => {
     { name: "About", path: "/about" },
     { name: "Terms", path: "/terms" },
   ];
-
-  const user = null
 
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? "hidden" : "";
@@ -37,8 +43,16 @@ const Header = () => {
   const closeMenu = () => setIsMenuOpen(false);
 
   const goToAccount = () => {
-    navigate(user ? "/account" : "/login");
-    closeMenu();
+    if (isLoading) {
+      return;
+    }
+
+    if (!user) {
+      navigate("/login");
+    } else {
+      navigate("/account");
+      closeMenu()
+    }
   };
 
   return (
@@ -47,7 +61,7 @@ const Header = () => {
         <div className="flex h-18 items-center justify-between gap-5 border-b border-gray-200 lg:border-none">
           <Link to="/">
             <Image
-              src="https://res.cloudinary.com/dhlflr2cc/image/upload/v1794023750/Tech_logo-removebg-preview_hqwpuu.png"
+              src={images.logo.transparent}
               alt="TechMarket"
               className="h-12"
             />
@@ -118,10 +132,9 @@ const Header = () => {
                 to={link.path}
                 end={link.path === "/"}
                 className={({ isActive }) =>
-                  `text-sm font-semibold transition-all duration-200 ${
-                    isActive
-                      ? "text-white"
-                      : "text-white/80 hover:text-white"
+                  `text-sm font-semibold transition-all duration-200 ${isActive
+                    ? "text-white"
+                    : "text-white/80 hover:text-white"
                   }`
                 }
               >
@@ -143,18 +156,16 @@ const Header = () => {
       {/* Mobile Overlay */}
       <div
         onClick={closeMenu}
-        className={`fixed inset-0 z-60 bg-[#061336]/40 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${
-          isMenuOpen
-            ? "visible opacity-100"
-            : "pointer-events-none invisible opacity-0"
-        }`}
+        className={`fixed inset-0 z-60 bg-[#061336]/40 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${isMenuOpen
+          ? "visible opacity-100"
+          : "pointer-events-none invisible opacity-0"
+          }`}
       />
 
       {/* Mobile Drawer */}
       <aside
-        className={`fixed top-0 right-0 z-70 h-dvh w-[60%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
-          isMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed top-0 right-0 z-70 h-dvh w-[60%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         {/* Drawer Header */}
         <div className="flex h-20 items-center justify-between border-b border-gray-100 px-5">
@@ -200,10 +211,9 @@ const Header = () => {
                   end={link.path === "/"}
                   onClick={closeMenu}
                   className={({ isActive }) =>
-                    `flex items-center justify-between rounded-md px-3 py-3 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#F0F7FF] text-[#015BFA]"
-                        : "text-[#061336] hover:bg-[#F0F7FF] hover:text-[#015BFA]"
+                    `flex items-center justify-between rounded-md px-3 py-3 text-sm font-medium transition-colors ${isActive
+                      ? "bg-[#F0F7FF] text-[#015BFA]"
+                      : "text-[#061336] hover:bg-[#F0F7FF] hover:text-[#015BFA]"
                     }`
                   }
                 >

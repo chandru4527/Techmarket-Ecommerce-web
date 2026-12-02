@@ -15,31 +15,16 @@ import Badge from "../../components/Badge";
 
 // page components
 import Carousel from "../../components/Carousel";
-import Categories from "../../components/pages/Categories";
+import CategoriesSlide from "../../components/pages/CategoriesSlide";
 import ProductCard from "../../components/pages/ProductCard";
 import ProductsListCard from "../../components/pages/ProductsListCard";
 
+// hooks
+import { useActiveBanners } from '../../hooks/user/useBanners';
 
-const slides = [
-  {
-    id: 1,
-    title: "Discover The Future Of Technology",
-    description: "Explore the latest technology, smart devices, and innovative gadgets designed to make your everyday life easier.",
-    image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1600",
-  },
-  {
-    id: 2,
-    title: "Upgrade Your Gaming Experience",
-    description: "Level up your gameplay with powerful gaming laptops, high-performance accessories, and next-generation gaming gear.",
-    image: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1600",
-  },
-  {
-    id: 3,
-    title: "The Best Gadgets, All In One Place",
-    description: "Find your favourite gadgets, premium electronics, and everyday tech essentials at amazing prices, all in one place.",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1600",
-  },
-];
+// imgs
+import images from "../../theme/images";
+
 
 const products = [
   {
@@ -152,17 +137,19 @@ const benefits = [
 
 const Home = () => {
 
+  const { data: slides, isLoading } = useActiveBanners();
+
   return (
     <div className="space-y-5">
 
       {/* slider */}
       <Carousel
         slides={slides}
-      // loading={true}
+        loading={isLoading}
       />
 
       {/* categories */}
-      <Categories />
+      <CategoriesSlide />
 
       {/* Featured Products */}
       <section>
@@ -211,7 +198,8 @@ const Home = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className={`relative overflow-hidden rounded-md bg-[url("https://res.cloudinary.com/dhlflr2cc/image/upload/v1794813886/off2_boysnf.png")] bg-cover bg-right lg:bg-center bg-no-repeat px-4 md:px-6 py-8 md:py-10 sm:px-10 lg:px-16`}
+          className="relative overflow-hidden rounded-md bg-cover bg-right lg:bg-center bg-no-repeat px-4 py-8 md:px-6 md:py-10 sm:px-10 lg:px-16"
+          style={{ backgroundImage: `url(${images.banners.offers})` }}
         >
           <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-[#00D9D9]/20 blur-3xl" />
           <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[#015BFA]/20 blur-2xl" />
@@ -373,7 +361,8 @@ const Home = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className={`relative overflow-hidden rounded-md bg-[url("https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815366/subscription_banner_amocmr.png")] bg-cover bg-center bg-no-repeat px-6 py-12 sm:px-10 lg:px-16`}
+          className={`relative overflow-hidden rounded-md bg-cover bg-center bg-no-repeat px-6 py-12 sm:px-10 lg:px-16`}
+          style={{ backgroundImage: `url(${images.banners.subscription})` }}
         >
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#00D9D9]/20 blur-3xl" />
           <div className="absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />

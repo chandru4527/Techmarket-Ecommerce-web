@@ -29,6 +29,7 @@ import ChangePassword from "../pages/user/ChangePassword";
 // Admin Pages
 import Dashboard from "../pages/admin/Dashboard";
 import Users from "../pages/admin/Users";
+import SubAdmins from "../pages/admin/SubAdmins";
 import Products from "../pages/admin/Products";
 import Banners from "../pages/admin/Banners";
 import AdminProfile from "../pages/admin/AdminProfile";
@@ -36,6 +37,8 @@ import About from "../pages/admin/About";
 
 // Not Found
 import NotFound from "../pages/notfound/NotFound";
+import Masters from "../pages/admin/Masters";
+import Categories from "../pages/admin/Categories";
 
 const router = createBrowserRouter([
 
@@ -143,6 +146,13 @@ const router = createBrowserRouter([
             },
           },
           {
+            path: "sub-admins",
+            element: <SubAdmins />,
+            handle: {
+              title: "Users Management",
+            },
+          },
+          {
             path: "products",
             element: <Products />,
             handle: {
@@ -155,6 +165,20 @@ const router = createBrowserRouter([
             handle: {
               title: "Profile",
             },
+          },
+          {
+            path: "masters",
+            element: <Masters />,
+            children: [
+              { index: true, element: <Navigate to="categories" replace /> },
+              {
+                path: "categories",
+                element: <Categories />,
+                handle: {
+                  title: "Masters",
+                },
+              },
+            ],
           },
           {
             path: "banners",

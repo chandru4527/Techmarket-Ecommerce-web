@@ -8,6 +8,9 @@ import { FaFacebookF, FaInstagram, FaXTwitter, FaYoutube, } from "react-icons/fa
 import Image from "../../components/media/Image";
 import Button from "../../components/Button";
 
+// image
+import images from "../../theme/images";
+
 const Footer = () => {
 
   const shopLinks = [
@@ -71,7 +74,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-5">
               <Image
-                src="https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815364/logo_ryji08.png"
+                src={images.logo.white}
                 alt="TechMarket"
                 className="h-12 w-auto"
               />

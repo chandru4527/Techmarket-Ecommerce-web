@@ -1,44 +1,31 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+
+// icons
+import { MdClose, MdExpandMore, } from "react-icons/md";
+
+// components
+import Button from "../../components/Button";
+import Image from "../../components/media/Image";
+
+// theme
+import theme from '../../theme/theme';
+
+// store
 import useSidebarStore from "../../store/useSidebarStore";
 
-import {
-  MdDashboard, MdTouchApp, MdCreditCard, MdGridOn, MdOpenInNew, MdEdit, MdClose, MdExpandMore, MdPerson, MdNavigation
-} from "react-icons/md";
-
-const menuItems = [
-  {
-    label: "Dashboard",
-    icon: MdDashboard,
-    path: "/admin",
-  },
-  {
-    label: "Navigation",
-    icon: MdNavigation,
-    children: [
-      {
-        path: "/admin/navigation/breadcrumb",
-        label: "Breadcrumb",
-      },
-      {
-        path: "/admin/navigation/navigation",
-        label: "Navigation",
-      },
-    ]
-  },
-];
+// menu items
+import menuItems from "./sidebarItems";
 
 const AdminSidebar = () => {
+
   const location = useLocation();
-
-  const {
-    isCollapsed,
-    isMobileOpen,
-    toggleCollapse,
-    closeMobileSidebar,
-  } = useSidebarStore();
-
   const [openMenu, setOpenMenu] = useState(null);
+
+  const { isCollapsed, isMobileOpen, toggleCollapse, closeMobileSidebar, } = useSidebarStore();
+
+  const mainLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815364/logo_ryji08.png'
+  const miniLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794583040/Teck_logo_mini-modified_y8vhmp.png'
 
   useEffect(() => {
     if (isCollapsed && !isMobileOpen) {
@@ -78,51 +65,61 @@ const AdminSidebar = () => {
       {/* Mobile Overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-99 lg:hidden"
+          className="fixed inset-0 z-99 bg-black/40 lg:hidden"
           onClick={closeMobileSidebar}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`bg-blue-600 h-screen z-99 fixed top-0 left-0
-        w-64 flex flex-col overflow-hidden transition-all duration-300 ease-in-out
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0 lg:sticky lg:top-0
-        ${isCollapsed ? "lg:w-20" : "lg:w-64"}`}
+        className={`fixed top-0 left-0 z-99 flex h-screen w-64 flex-col overflow-hidden ${theme.gradient}
+          transition-all duration-300 ease-in-out
+          ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
+          lg:sticky lg:top-0 lg:translate-x-0
+          ${isCollapsed ? "lg:w-20" : "lg:w-64"}`}
       >
         {/* Header */}
-        <div className="h-17 min-h-17 shrink-0 flex items-center justify-between px-4">
+        <div
+          className={`flex h-17 min-h-17 shrink-0 items-center ${showText ? "justify-between px-4" : "justify-center px-2 "
+            }`}
+        >
           <NavLink
             to="/admin"
-            className="flex items-center justify-center"
+            className="flex h-full min-w-0 items-center justify-center"
             onClick={() => {
               closeAllAccordions();
               closeMobileSidebar();
             }}
           >
-            <h1 className="text-lg text-white font-bold">Admin</h1>
+            <Image
+              src={showText ? mainLogo : miniLogo}
+              alt="logo"
+              className={`object-contain ${showText ? "h-10  rounded" : "h-10"
+                }`}
+            />
           </NavLink>
 
           {/* Mobile Close */}
-          <button
+          <Button
             type="button"
+            variant="transparent"
             onClick={closeMobileSidebar}
-            className="lg:hidden text-white text-3xl cursor-pointer"
-          >
-            <MdClose />
-          </button>
+            icon={MdClose}
+            iconSize={25}
+            className={`cursor-pointer p-2! text-white lg:hidden
+            hover:rotate-180 transition-all`}
+          />
         </div>
 
         {/* Menu Title */}
         {showText && (
-          <div className="shrink-0 px-5 py-3 text-xs uppercase text-white font-semibold">
+          <div className="shrink-0 px-5 py-3 text-xs font-semibold uppercase text-white">
             Menu
           </div>
         )}
 
         {/* Scroll Area */}
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-10 scrollbar-none">
+        <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-10">
           <nav className="space-y-2">
             {menuItems.map((item) => {
               const isParentActive = item.children?.some((child) =>
@@ -137,14 +134,13 @@ const AdminSidebar = () => {
                       <button
                         type="button"
                         onClick={() => handleAccordion(item.label)}
-                        className={`w-full flex items-center justify-between px-4 py-2.5 rounded text-sm transition-all 
-                          cursor-pointer duration-300 ${isParentActive
-                            ? "bg-white text-blue-700 font-semibold"
-                            : "text-white hover:bg-white hover:text-blue-700"
+                        className={`flex w-full cursor-pointer items-center justify-between rounded px-4 py-2.5 text-sm transition-all duration-300 ${isParentActive
+                          ? `bg-white font-semibold ${theme.text_primary}`
+                          : `text-white hover:bg-white ${theme.text_primary_hover}`
                           }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-xl flex items-center justify-center shrink-0">
+                          <span className="flex shrink-0 items-center justify-center text-xl">
                             <item.icon />
                           </span>
 
@@ -157,7 +153,7 @@ const AdminSidebar = () => {
 
                         {showText && (
                           <MdExpandMore
-                            className={`text-xl transition-transform duration-30 cursor-pointer ${openMenu === item.label ? "rotate-180" : ""
+                            className={`cursor-pointer text-xl transition-transform duration-300 ${openMenu === item.label ? "rotate-180" : ""
                               }`}
                           />
                         )}
@@ -166,7 +162,7 @@ const AdminSidebar = () => {
                       {/* Accordion Content */}
                       <div
                         className={`overflow-hidden transition-all duration-300 ${!isCollapsed && openMenu === item.label
-                          ? "max-h-250 mt-1"
+                          ? "mt-1 max-h-250"
                           : "max-h-0"
                           }`}
                       >
@@ -180,9 +176,9 @@ const AdminSidebar = () => {
                                 closeMobileSidebar();
                               }}
                               className={({ isActive }) =>
-                                `flex items-center px-4 py-2.5 rounded text-sm transition-all duration-300 ${isActive
-                                  ? "bg-white text-blue-700 font-semibold"
-                                  : "text-white hover:bg-white hover:text-blue-700"
+                                `flex items-center rounded px-4 py-2.5 text-sm transition-all duration-300 ${isActive
+                                  ? `bg-white font-semibold ${theme.text_primary}`
+                                  : `text-white hover:bg-white  ${theme.text_primary_hover}`
                                 }`
                               }
                             >
@@ -202,13 +198,13 @@ const AdminSidebar = () => {
                         closeMobileSidebar();
                       }}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 px-4 py-2.5 rounded text-sm transition-all duration-300 ${isActive
-                          ? "bg-white text-blue-700 font-semibold"
-                          : "text-white hover:bg-white hover:text-blue-700"
+                        `flex items-center gap-3 rounded px-4 py-2.5 text-sm transition-all duration-300 ${isActive
+                          ? `bg-white font-semibold ${theme.text_primary}`
+                          : `text-white hover:bg-white  ${theme.text_primary_hover}`
                         }`
                       }
                     >
-                      <span className="text-xl flex items-center justify-center shrink-0">
+                      <span className="flex shrink-0 items-center justify-center text-xl">
                         <item.icon />
                       </span>
 

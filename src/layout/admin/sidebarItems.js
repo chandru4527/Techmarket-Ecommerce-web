@@ -18,6 +18,10 @@ const MenuItems = [
                 path: "/admin/users",
                 label: "Users",
             },
+            {
+                path: "/admin/sub-admins",
+                label: "Sub-Admins",
+            },
         ]
     },
     {

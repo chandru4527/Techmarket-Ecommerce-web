@@ -1,21 +1,23 @@
 import { Navigate, Outlet } from "react-router-dom";
-// import { useAuth } from "../hooks/useAuth";
+
+// component
+import Loader from "../components/Loader";
+
+// hook
+import { useCurrentUser } from "../hooks/useAuth";
 
 const PublicRoute = () => {
-    // const { user, isLoading } = useAuth();
-    const user = {
-        name: 'ck',
-        role: 'user'
-    }
 
-    // if (isLoading) {
-    //     return <div>Loading...</div>;
-    // }
+    const { data: user, isLoading } = useCurrentUser();
+
+    if (isLoading) {
+        return <Loader variant="bars" fullscreen />
+    }
 
     // Already logged in
     if (user) {
-        // Admin
-        if (user.role === "admin") {
+        // Admin or Subadmin
+        if (user.role === "admin" || user.role === "subadmin") {
             return <Navigate to="/admin" replace />;
         }
 

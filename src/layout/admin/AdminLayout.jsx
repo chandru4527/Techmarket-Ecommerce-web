@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 import AdminNavbar from "./AdminNavbar";
 import AdminSidebar from "./AdminSidebar";
 import AdminFooter from "./AdminFooter";
-// import ScrollToTop from "../components/ScrollToTop";
+import ScrollToTop from "../../components/ScrollToTop";
 
 const AdminLayout = () => {
   return (
@@ -11,14 +11,12 @@ const AdminLayout = () => {
       <AdminSidebar />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* <ScrollToTop /> */}
 
         <AdminNavbar />
 
-        <main
-          id="admin-main"
-          className="flex-1 overflow-y-auto scrollbar-none"
-        >
+        <main className="scrollbar-none flex-1 overflow-y-auto p-3">
+          <ScrollToTop />
+
           <Outlet />
         </main>
 
