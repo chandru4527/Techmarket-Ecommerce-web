@@ -6,7 +6,7 @@ import Endpoints from "../../api/Endpoints";
 const ADMIN_PRODUCTS_KEY = ["admin-products"];
 
 // Get all products
-export const useGetAllProducts = (params = {}) => useQuery({
+export const useAllProducts = (params = {}) => useQuery({
     queryKey: [...ADMIN_PRODUCTS_KEY, params],
     queryFn: () => get(Endpoints.PRODUCTS_ADMIN, params),
     staleTime: 5 * 60 * 1000,

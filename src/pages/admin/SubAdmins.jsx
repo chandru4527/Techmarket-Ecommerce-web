@@ -218,13 +218,10 @@ const SubAdmins = () => {
         });
     };
 
-    // Change sub-admin status
-    const handleStatusChange = (subAdmin, value) => {
+     // status change
+    const handleStatus = (subAdmin, isActive) => {
         editSubAdmin(
-            {
-                id: subAdmin._id,
-                data: { isActive: value },
-            },
+            { id: subAdmin._id, data: { isActive } },
             {
                 onSuccess: () => {
                     toastify.success(
@@ -242,7 +239,7 @@ const SubAdmins = () => {
         );
     };
 
-    // Table columns
+    // columns
     const columns = [
         {
             key: "name",
@@ -317,7 +314,7 @@ const SubAdmins = () => {
                     checked={row.isActive}
                     label={row.isActive ? "Active" : "Inactive"}
                     labelPosition="right"
-                    onCheckedChange={(value) => handleStatusChange(row, value)}
+                    onCheckedChange={(value) => handleStatus(row, value)}
                     activeColor="bg-green-600"
                     size="sm"
                     ariaLabel={`Toggle ${row.name} status`}

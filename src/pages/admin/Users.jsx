@@ -198,7 +198,7 @@ const Users = () => {
   };
 
   // status change
-  const handleStatusChange = (user, isActive) => {
+  const handleStatus = (user, isActive) => {
     editUser(
       { id: user?._id, data: { isActive } },
       {
@@ -250,7 +250,7 @@ const Users = () => {
         <Switch
           label={row?.isActive ? "Active" : "Inactive"}
           checked={row?.isActive}
-          onChange={(value) => handleStatusChange(row, value)}
+          onChange={(value) => handleStatus(row, value)}
           activeColor="bg-green-600"
           size="sm"
         />

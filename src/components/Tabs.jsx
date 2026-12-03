@@ -29,8 +29,8 @@ const Tabs = ({
     const getClasses = (isActive) => {
         const styles = {
             underline: isActive
-                ? "text-[#AC1E44] border-[#AC1E44]"
-                : "text-gray-500 border-transparent hover:text-[#AC1E44]",
+                ? "text-blue-600 border-blue-600"
+                : "text-gray-500 border-transparent hover:text-blue-600",
             pill: isActive
                 ? "bg-[#AC1E44] text-white rounded-lg shadow-sm"
                 : "text-gray-500 hover:bg-gray-100 rounded-lg",
