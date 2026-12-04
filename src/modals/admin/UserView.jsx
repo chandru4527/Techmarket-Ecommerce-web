@@ -121,7 +121,7 @@ const UserView = ({ user = null }) => {
           <div className="relative shrink-0">
             <div className="rounded-lg border-4 border-white shadow-md">
               <Image
-                src={user.profileImage?.url}
+                src={user.profileImage}
                 alt={user.name || "User"}
                 className="h-24 w-24 rounded-md object-cover sm:h-28 sm:w-28"
               />

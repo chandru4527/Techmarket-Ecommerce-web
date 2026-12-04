@@ -36,12 +36,7 @@ const SubAdminForm = ({ mode = "add", data = null, formId }) => {
     const { mutate: createSubAdmin } = useCreateSubAdmin();
     const { mutate: editSubAdmin } = useEditSubAdmin();
 
-    const {
-        register,
-        handleSubmit,
-        control,
-        formState: { errors },
-    } = useForm({
+    const { register, handleSubmit, control, formState: { errors }, } = useForm({
         defaultValues: {
             name: data?.name || "",
             email: data?.email || "",

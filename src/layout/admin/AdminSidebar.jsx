@@ -8,6 +8,9 @@ import { MdClose, MdExpandMore, } from "react-icons/md";
 import Button from "../../components/Button";
 import Image from "../../components/media/Image";
 
+// hook
+import { useCurrentUser } from "../../hooks/useAuth";
+
 // theme
 import theme from '../../theme/theme';
 
@@ -24,8 +27,14 @@ const AdminSidebar = () => {
 
   const { isCollapsed, isMobileOpen, toggleCollapse, closeMobileSidebar, } = useSidebarStore();
 
-  const mainLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815364/logo_ryji08.png'
-  const miniLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794583040/Teck_logo_mini-modified_y8vhmp.png'
+  const mainLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815364/logo_ryji08.png';
+  const miniLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794583040/Teck_logo_mini-modified_y8vhmp.png';
+
+
+  const { data: user } = useCurrentUser();
+
+  const isAdmin = user?.role === "admin";
+  const permissions = user?.permissions || [];
 
   useEffect(() => {
     if (isCollapsed && !isMobileOpen) {
@@ -59,6 +68,26 @@ const AdminSidebar = () => {
   const closeAllAccordions = () => {
     setOpenMenu(null);
   };
+
+  const filteredMenuItems = menuItems
+    .map((item) => {
+      if (isAdmin || item.alwaysVisible) {
+        return item;
+      }
+
+      if (item.children) {
+        const filteredChildren = item.children.filter((child) =>
+          permissions.includes(child.permission)
+        );
+
+        return filteredChildren.length > 0
+          ? { ...item, children: filteredChildren }
+          : null;
+      }
+
+      return permissions.includes(item.permission) ? item : null;
+    })
+    .filter(Boolean);
 
   return (
     <>
@@ -121,7 +150,7 @@ const AdminSidebar = () => {
         {/* Scroll Area */}
         <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-10">
           <nav className="space-y-2">
-            {menuItems.map((item) => {
+            {filteredMenuItems.map((item) => {
               const isParentActive = item.children?.some((child) =>
                 location.pathname.startsWith(child.path)
               );

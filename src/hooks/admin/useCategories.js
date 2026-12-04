@@ -1,19 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { get, post, patch, del } from "../../api/axios";
 import Endpoints from "../../api/Endpoints";
 
 const ADMIN_CATEGORIES_KEY = ["admin-categories"];
 
-// get categories
-export const useGetallCategories = (params = {}) => useQuery({
+export const useAllCategories = (params = {}) => useQuery({
     queryKey: [...ADMIN_CATEGORIES_KEY, params],
-    queryFn: () => get(Endpoints.CATEGORIES_ADMIN, params ),
+    queryFn: () => get(Endpoints.CATEGORIES_ADMIN, params),
     staleTime: 5 * 60 * 1000,
     retry: false,
 });
 
-// create category
-export const useCreateCategories = () => {
+export const useCreateCategory = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -22,8 +21,7 @@ export const useCreateCategories = () => {
     });
 };
 
-// update category
-export const useUpdateCategories = () => {
+export const useUpdateCategory = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -32,8 +30,7 @@ export const useUpdateCategories = () => {
     });
 };
 
-// delete category
-export const useDeleteCategories = () => {
+export const useDeleteCategory = () => {
     const queryClient = useQueryClient();
 
     return useMutation({

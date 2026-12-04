@@ -13,7 +13,7 @@ const uploadImage = async (file) => {
 
     const response = await postFormData(Endpoints.UPLOAD_IMAGE, formData);
 
-    return response?.result;
+    return response?.result?.url || "";
 };
 
 export const useUploadImage = () => useMutation({

@@ -2,15 +2,8 @@ import React from "react";
 
 // icons
 import {
-    MdAdminPanelSettings,
-    MdCalendarMonth,
-    MdEmail,
-    MdPhone,
-    MdPerson,
-    MdPersonOff,
-    MdUpdate,
-    MdVerifiedUser,
-    MdSecurity,
+    MdAdminPanelSettings, MdCalendarMonth, MdEmail, MdPhone, MdPerson, MdPersonOff,
+    MdUpdate, MdVerifiedUser, MdSecurity,
 } from "react-icons/md";
 
 // components
@@ -21,7 +14,7 @@ import EmptyState from "../../components/EmptyState";
 import { formatDate } from "../../utils/formatters";
 
 const SubAdminView = ({ subAdmin = null }) => {
-    
+
     if (!subAdmin) {
         return (
             <EmptyState
@@ -109,11 +102,10 @@ const SubAdminView = ({ subAdmin = null }) => {
 
                         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                             <Badge
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                                    subAdmin.isActive
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${subAdmin.isActive
                                         ? "bg-emerald-100 text-emerald-700"
                                         : "bg-red-100 text-red-700"
-                                }`}
+                                    }`}
                             >
                                 {subAdmin.isActive ? (
                                     <MdVerifiedUser className="text-base" />

@@ -23,7 +23,7 @@ import Confirmation from '../../modals/Confirmation';
 
 // Hooks
 import { useAllProducts, useUpdateProduct, useDeleteProduct } from "../../hooks/admin/useProducts";
-import { useGetallCategories, } from "../../hooks/admin/useCategories";
+import { useAllCategories, } from "../../hooks/admin/useCategories";
 
 // Utils
 import toastify from "../../utils/toastify";
@@ -75,12 +75,12 @@ const Products = () => {
   };
 
   // Fetch products
-  const { data, isLoading, isError, refetch, isFetching } = useAllProducts(params);
+  const { data, isLoading, isError, refetch, isFetching,error } = useAllProducts(params);
 
   const { mutate: editProduct } = useUpdateProduct();
   const { mutate: deleteProduct } = useDeleteProduct();
 
-  const { data: categoriesData } = useGetallCategories();
+  const { data: categoriesData } = useAllCategories();
 
   const categoriesList = categoriesData?.result?.categories || [];
 
@@ -410,7 +410,7 @@ const Products = () => {
         icon={MdInventory2}
         title="Failed to Load Products"
         variant="minimal"
-        description="Something went wrong while fetching products. Please try again."
+        description={ error?.message || "Something went wrong while fetching products. Please try again."}
         size="md"
         action={
           <Button

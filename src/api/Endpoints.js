@@ -19,6 +19,8 @@ const Endpoints = {
     CATEGORIES_ADMIN: "/admin/categories",
     BANNERS_ADMIN: '/admin/banners',
 
+    PROFILE_ADMIN: "/admin/profile",
+    CHANGE_PASSWORD_ADMIN: "/admin/change-password",
 
 
     // User

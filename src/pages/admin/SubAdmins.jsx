@@ -62,7 +62,7 @@ const SubAdmins = () => {
     };
 
     // Fetch sub-admins
-    const { data, isLoading, isError, refetch, isFetching } = useAllSubAdmins(params);
+    const { data, isLoading, isError, refetch, isFetching,error } = useAllSubAdmins(params);
 
     const subAdmins = data?.result?.subAdmins || [];
     const totalSubAdmins = data?.result?.totalSubAdmins || 0;
@@ -131,7 +131,7 @@ const SubAdmins = () => {
         openModal({
             icon: MdAdminPanelSettings,
             title: "Add Sub-admin",
-            content: <SubAdminForm mode="add" formId={formId} />,
+            content: <SubAdminForm key="add-subAdmin" mode="add" formId={formId} />,
             size: "lg",
             formId,
             action: {
@@ -148,7 +148,7 @@ const SubAdmins = () => {
             icon: MdAdminPanelSettings,
             title: "Sub-admin Details",
             size: "lg",
-            content: <SubAdminView subAdmin={subAdmin} />,
+            content: <SubAdminView key={subAdmin._id} subAdmin={subAdmin} />,
             action: {
                 variant: "theme",
             },
@@ -164,6 +164,7 @@ const SubAdmins = () => {
             title: "Edit Sub-admin",
             content: (
                 <SubAdminForm
+                    key={subAdmin._id}
                     mode="edit"
                     data={subAdmin}
                     formId={formId}
@@ -186,6 +187,7 @@ const SubAdmins = () => {
             title: "Delete Sub-admin",
             content: (
                 <Confirmation
+                    key={subAdmin._id}
                     message="Are you sure you want to delete this sub-admin?"
                     data={subAdmin.name}
                 />
@@ -218,7 +220,7 @@ const SubAdmins = () => {
         });
     };
 
-     // status change
+    // status change
     const handleStatus = (subAdmin, isActive) => {
         editSubAdmin(
             { id: subAdmin._id, data: { isActive } },
@@ -277,8 +279,8 @@ const SubAdmins = () => {
             minWidth: "200px",
             render: (row) => {
                 const permissions = row.permissions || [];
-                const visiblePermissions = permissions.slice(0, 3);
-                const remainingCount = permissions.length - 3;
+                const visiblePermissions = permissions.slice(0, 2);
+                const remainingCount = permissions.length - 2;
 
                 return (
                     <div className="flex max-w-64 flex-wrap items-center gap-1.5">
@@ -313,7 +315,7 @@ const SubAdmins = () => {
                 <Switch
                     checked={row.isActive}
                     label={row.isActive ? "Active" : "Inactive"}
-                    labelPosition="right"
+                    labelPosition="left"
                     onCheckedChange={(value) => handleStatus(row, value)}
                     activeColor="bg-green-600"
                     size="sm"
@@ -352,7 +354,7 @@ const SubAdmins = () => {
                 icon={MdAdminPanelSettings}
                 title="Failed to Load Sub-admins"
                 variant="minimal"
-                description="Something went wrong while fetching sub-admin records. Please try again."
+                description={ error?.message || "Something went wrong while fetching sub-admin records. Please try again."}
                 size="md"
                 action={
                     <Button

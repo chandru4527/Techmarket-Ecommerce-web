@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { motion } from "motion/react";
+
+// icons
 import {
     MdKeyboardDoubleArrowLeft, MdKeyboardArrowLeft, MdKeyboardArrowRight, MdKeyboardDoubleArrowRight
 } from "react-icons/md";
 
+// components
 import Input from "../forms/Input";
 import Button from "../Button";
 import Select from "../forms/Select";
@@ -124,10 +128,19 @@ const Table = ({
     ));
 
     return (
-        <div className={`w-full ${className}`}>
+        <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+                duration: 0.5,
+                ease: "easeOut",
+                delay: 0.15,
+            }}
+            className={`w-full ${className}`}
+        >
             <div className={`w-full overflow-x-auto bg-white ${bordered ? "rounded-md border border-gray-200" : ""} ${wrapperClassName}`}>
                 <table className={`w-full table-auto border-collapse ${tableClassName}`}>
-                    <thead className={`${theme.bg_primary}`}>
+                    <thead className="bg-linear-to-r from-[#015BFA] via-[#0878E8] to-[#061c58] text-white">
                         <tr>
                             <th className="border-b px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white">{serialNumberHeader}</th>
 
@@ -262,7 +275,7 @@ const Table = ({
                     </div>
                 </div>
             )}
-        </div>
+        </motion.div>
     );
 };
 

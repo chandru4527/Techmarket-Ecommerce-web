@@ -7,17 +7,16 @@ import Loader from "../components/Loader";
 import { useCurrentUser } from "../hooks/useAuth";
 
 const PublicRoute = () => {
-
     const { data: user, isLoading } = useCurrentUser();
 
     if (isLoading) {
-        return <Loader variant="bars" fullscreen />
+        return <Loader variant="bars" fullscreen />;
     }
 
     // Already logged in
     if (user) {
-        // Admin or Subadmin
-        if (user.role === "admin" || user.role === "subadmin") {
+        // Admin or Sub-admin
+        if (user.role === "admin" || user.role === "sub-admin") {
             return <Navigate to="/admin" replace />;
         }
 

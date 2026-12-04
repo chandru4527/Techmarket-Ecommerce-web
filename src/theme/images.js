@@ -9,7 +9,7 @@ const images = {
     banners: {
         subscription: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795768256/subscription_banner_g4fgcw.webp",
         offers: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795768419/off2_cajjrr.webp",
-        profile: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795788956/profile_Banner_f9uslt.webp",
+        profile: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1796315189/techmarket_profile_banner_cmamqd.webp",
     },
     auth: {
         login: "https://res.cloudinary.com/dhlflr2cc/image/upload/v1795768574/login_2_mfkahj.webp",

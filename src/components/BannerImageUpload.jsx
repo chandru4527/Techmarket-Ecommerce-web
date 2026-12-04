@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 
 // icons
-import { MdImage, MdEdit } from "react-icons/md";
+import { MdImage, MdEdit, MdCloudUpload } from "react-icons/md";
 
 // components
 import Image from "../components/media/Image";
@@ -52,36 +52,77 @@ const BannerImageUpload = ({
     };
 
     return (
-        <div className="w-full">
-            <div className="relative h-40 w-full overflow-hidden rounded-md border border-gray-200 bg-gray-100 shadow-sm sm:h-48 md:h-56">
+        <div className="w-full space-y-2">
+            <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold text-gray-700">
+                    Banner Image <span className="text-red-500">*</span>
+                </label>
+                {preview && (
+                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-600">
+                        Image Preview
+                    </span>
+                )}
+            </div>
+
+            <div className={`group relative h-40 w-full overflow-hidden rounded-md border-2 bg-gray-50 transition-all sm:h-48 md:h-56 ${
+                preview
+                    ? "border-gray-200"
+                    : "border-dashed border-blue-200 hover:border-blue-500"
+            }`}>
                 {preview ? (
-                    <Image
-                        src={preview}
-                        alt="Banner preview"
-                        className="h-full w-full object-cover"
-                    />
+                    <>
+                        <Image
+                            src={preview}
+                            alt="Banner preview"
+                            className="h-full w-full object-cover"
+                        />
+
+                        <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+
+                        <div className="absolute bottom-3 right-3">
+                            <Button
+                                type="button"
+                                icon={MdEdit}
+                                iconSize={16}
+                                onClick={() => inputRef.current?.click()}
+                                disabled={disabled || loading}
+                                className="rounded-lg bg-white px-3 py-2 text-sm font-medium text-[#015BFA] shadow-lg hover:bg-blue-50 disabled:opacity-50"
+                            >
+                                Change Image
+                            </Button>
+                        </div>
+                    </>
                 ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-2 text-gray-400">
-                        <MdImage size={36} />
-                        <span className="text-xs sm:text-sm">No banner image selected</span>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => inputRef.current?.click()}
+                        disabled={disabled || loading}
+                        className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center transition-colors hover:bg-blue-50/50 disabled:cursor-not-allowed"
+                    >
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#015BFA]">
+                            <MdCloudUpload size={30} />
+                        </div>
+
+                        <div>
+                            <p className="text-sm font-semibold text-gray-700">
+                                Click to upload banner image
+                            </p>
+                            <p className="mt-1 text-xs text-gray-400">
+                                Select an image from your device
+                            </p>
+                        </div>
+                    </button>
                 )}
 
                 {loading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50">
-                        <Loader variant="dots" text="Uploading..." color="green" />
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/60">
+                        <Loader
+                            variant="dots"
+                            text="Uploading..."
+                            color="green"
+                        />
                     </div>
                 )}
-
-                <Button
-                    type="button"
-                    icon={MdEdit}
-                    iconSize={16}
-                    onClick={() => inputRef.current?.click()}
-                    disabled={disabled || loading}
-                    className="absolute right-3 bottom-3 rounded-lg bg-white p-2 text-green-700 shadow-md hover:bg-gray-100 disabled:opacity-50"
-                    aria-label="Change banner image"
-                />
             </div>
 
             <input
@@ -94,11 +135,14 @@ const BannerImageUpload = ({
             />
 
             {helperText && (
-                <p className="mt-2 text-xs text-gray-500">{helperText}</p>
+                <p className="text-xs text-gray-500">
+                    <MdImage className="mr-1 inline-block" size={15} />
+                    {helperText}
+                </p>
             )}
 
             {error && (
-                <p className="mt-1 text-sm text-red-500" role="alert">
+                <p className="text-sm text-red-500" role="alert">
                     {error}
                 </p>
             )}

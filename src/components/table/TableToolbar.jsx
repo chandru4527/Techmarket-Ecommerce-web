@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 import { MdRefresh, MdFileDownload } from "react-icons/md";
 
 // components
@@ -19,7 +20,16 @@ const TableToolbar = ({
     onExport,
 }) => {
     return (
-        <div className={`grid grid-cols-2 items-end gap-3 rounded-md shadow-sm bg-white p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${className}`}>
+        <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+                duration: 0.5,
+                ease: "easeOut",
+                delay: 0.1,
+            }}
+            className={`grid grid-cols-2 items-end gap-3 rounded-md shadow-sm bg-white p-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${className}`}
+        >
             {searchFields.map((field) => (
                 <Input
                     key={field.key}
@@ -68,7 +78,7 @@ const TableToolbar = ({
                     className="py-2.5!"
                 />
             )}
-        </div>
+        </motion.div>
     );
 };
 

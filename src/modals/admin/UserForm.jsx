@@ -100,19 +100,12 @@ const UserForm = ({ user = null, formId }) => {
     try {
       setActionLoading(true);
 
-      let profileImage = user?.profileImage || {
-        url: "",
-        publicId: "",
-      };
+      let profileImage = user?.profileImage || "";
 
       // Upload image only if a new image is selected
       if (selectedImage) {
         const uploadedImage = await uploadImage(selectedImage);
-
-        profileImage = {
-          url: uploadedImage.url,
-          publicId: uploadedImage.publicId || "",
-        };
+        profileImage = uploadedImage;
       }
 
       const payload = {
@@ -120,7 +113,6 @@ const UserForm = ({ user = null, formId }) => {
         profileImage,
       };
 
-      // Update user with mutation callbacks
       editUser(
         { id: user._id, data: payload },
         {
@@ -153,7 +145,7 @@ const UserForm = ({ user = null, formId }) => {
       {/* Profile Image */}
       <div className="flex justify-center items-center">
         <ProfileImageUpload
-          value={user?.profileImage?.url}
+          value={user?.profileImage}
           onChange={setSelectedImage}
           disabled={isSubmitting || isPending}
           loading={isUploading}
@@ -267,7 +259,7 @@ const UserForm = ({ user = null, formId }) => {
           />
         </div>
       </div>
-      
+
     </form>
   );
 };

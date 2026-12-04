@@ -42,19 +42,25 @@ const LoginPage = () => {
 
   const onSubmit = (data) => {
     mutate(data, {
-      onSuccess: (res) => {
-        toastify.success("Login successfully!");
+        onSuccess: (res) => {
+            toastify.success("Login successfully!");
 
-        const role = res?.results?.user?.role;
-        navigate(role === "admin" ? "/admin" : "/");
-      },
-      onError: (error) => {
-        toastify.error(
-          error.response?.data?.message || "Login failed"
-        );
-      },
+            const role = res?.result?.role;
+
+            navigate(
+                role === "admin" || role === "sub-admin"
+                    ? "/admin"
+                    : "/",
+                { replace: true }
+            );
+        },
+        onError: (error) => {
+            toastify.error(
+                error.response?.data?.message || "Login failed"
+            );
+        },
     });
-  };
+};
 
   // google login 
   const handleGoogleLogin = async () => {

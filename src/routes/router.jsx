@@ -7,6 +7,7 @@ import AdminLayout from "../layout/admin/AdminLayout";
 // Route Protection
 import PublicRoute from "./PublicRoute";
 import AdminRoute from "./AdminRoute";
+import PermissionRoute from "./PermissionRoute";
 
 // Auth Pages
 import Login from "../pages/authpage/LoginPage";
@@ -132,67 +133,84 @@ const router = createBrowserRouter([
             element: <Navigate to="dashboard" replace />,
           },
           {
-            path: "dashboard",
-            element: <Dashboard />,
-            handle: {
-              title: "Dashboard",
-            },
-          },
-          {
-            path: "users",
-            element: <Users />,
-            handle: {
-              title: "Users Management",
-            },
-          },
-          {
-            path: "sub-admins",
-            element: <SubAdmins />,
-            handle: {
-              title: "Users Management",
-            },
-          },
-          {
-            path: "products",
-            element: <Products />,
-            handle: {
-              title: "Products Management",
-            },
-          },
-          {
-            path: "profile",
-            element: <AdminProfile />,
-            handle: {
-              title: "Profile",
-            },
-          },
-          {
-            path: "masters",
-            element: <Masters />,
+            element: <PermissionRoute permission="dashboard" />,
             children: [
-              { index: true, element: <Navigate to="categories" replace /> },
               {
-                path: "categories",
-                element: <Categories />,
-                handle: {
-                  title: "Masters",
-                },
+                path: "dashboard",
+                element: <Dashboard />,
+                handle: { title: "Dashboard" },
               },
             ],
           },
           {
-            path: "banners",
-            element: <Banners />,
-            handle: {
-              title: "Banner Management",
-            },
+            element: <PermissionRoute permission="users" />,
+            children: [
+              {
+                path: "users",
+                element: <Users />,
+                handle: { title: "Users Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="sub-admins" />,
+            children: [
+              {
+                path: "sub-admins",
+                element: <SubAdmins />,
+                handle: { title: "Users Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="products" />,
+            children: [
+              {
+                path: "products",
+                element: <Products />,
+                handle: { title: "Products Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="categories" />,
+            children: [
+              {
+                path: "masters",
+                element: <Masters />,
+                children: [
+                  {
+                    index: true,
+                    element: <Navigate to="categories" replace />,
+                  },
+                  {
+                    path: "categories",
+                    element: <Categories />,
+                    handle: { title: "Masters" },
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="banners" />,
+            children: [
+              {
+                path: "banners",
+                element: <Banners />,
+                handle: { title: "Banner Management" },
+              },
+            ],
+          },
+          {
+            path: "profile",
+            element: <AdminProfile />,
+            handle: { title: "Profile" },
           },
           {
             path: "about",
             element: <About />,
-            handle: {
-              title: "About",
-            },
+            handle: { title: "About" },
           },
         ],
       },

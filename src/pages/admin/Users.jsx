@@ -61,7 +61,7 @@ const Users = () => {
     limit,
   };
 
-  const { data, isLoading, isError, refetch, isFetching } = useAllUsers(params);
+  const { data, isLoading, isError, refetch, isFetching, error } = useAllUsers(params);
 
   const { mutate: editUser } = useEditUser();
   const { mutate: deleteUser } = useDeleteUser();
@@ -140,7 +140,7 @@ const Users = () => {
       title: 'User Details',
       size: "lg",
       content: (
-        <UserView user={user} />
+        <UserView key={user._id} user={user} />
       ),
     })
   }
@@ -153,7 +153,7 @@ const Users = () => {
       icon: MdPerson,
       title: "Edit User",
       size: "lg",
-      content: (<UserForm formId={formId} user={user} />),
+      content: (<UserForm key={user._id} formId={formId} user={user} />),
       formId: formId,
       action: {
         label: "Update",
@@ -170,6 +170,7 @@ const Users = () => {
       title: "Delete User",
       content: (
         <Confirmation
+          key={user._id}
           message={`Are you sure you want to delete ${user.name}? This action cannot be undone.`}
           data={user.name}
         />
@@ -217,7 +218,7 @@ const Users = () => {
     {
       key: "profileImage",
       header: "Profile Image",
-      render: (row) => <Avatar src={row?.profileImage?.url} size="sm" />,
+      render: (row) => <Avatar src={row?.profileImage} size="sm" />,
     },
     {
       key: "name",
@@ -250,6 +251,7 @@ const Users = () => {
         <Switch
           label={row?.isActive ? "Active" : "Inactive"}
           checked={row?.isActive}
+          labelPosition="left"
           onChange={(value) => handleStatus(row, value)}
           activeColor="bg-green-600"
           size="sm"
@@ -283,7 +285,7 @@ const Users = () => {
         icon={MdGroup}
         title="Failed to Load Users"
         variant="minimal"
-        description="Something went wrong while fetching user records. Please try again."
+        description={error?.message || "Something went wrong while fetching user records. Please try again."}
         size="md"
         action={
           <Button
