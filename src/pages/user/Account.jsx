@@ -201,7 +201,7 @@ const Account = () => {
                             <Avatar src={user?.profileImage || ""} name={user?.name || "User"} ring />
                             <div className="min-w-0">
                                 <p className="text-xs text-white/70">Welcome back,</p>
-                                <h2 className="mt-1 truncate font-bold">{user?.name || "User"}</h2>
+                                <h2 className="mt-1 truncate font-bold text-xs uppercase">{user?.name || "User"}</h2>
                             </div>
                         </div>
                     </div>

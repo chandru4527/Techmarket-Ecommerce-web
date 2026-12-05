@@ -30,6 +30,7 @@ const Header = () => {
     // { name: "Blog", path: "/blog" },
     { name: "About", path: "/about" },
     { name: "Terms", path: "/terms" },
+    { name: "Policy", path: "/privacy-policy" },
   ];
 
   useEffect(() => {
@@ -144,7 +145,7 @@ const Header = () => {
           </div>
 
           <Link
-            to="/offers"
+            to="/shop"
             className="flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#031957]"
           >
             <Tag size={18} strokeWidth={1.8} />

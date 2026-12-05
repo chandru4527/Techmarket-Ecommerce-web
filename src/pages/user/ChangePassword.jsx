@@ -4,11 +4,13 @@ import { useForm } from "react-hook-form";
 
 // icons
 import { MdLockOutline, MdShield, MdArrowLeft, MdLock } from "react-icons/md";
+import { FcGoogle } from "react-icons/fc";
 
 // components
 import Button from "../../components/Button";
 import EmptyState from "../../components/EmptyState";
 import Input from "../../components/forms/Input";
+import Loader from "../../components/Loader";
 
 // hooks
 import { useCurrentUser } from "../../hooks/useAuth";
@@ -49,12 +51,42 @@ const ChangePassword = () => {
         });
     };
 
-    // if (isLoading) {
-    //     return <div className="animate-pulse rounded-md bg-gray-100 h-80" />;
-    // }
+    if (isLoading) {
+        return <Loader variant="bars" fullscreen />;
+    }
 
     if (!user) {
-        return <EmptyState />;
+        return (
+            <EmptyState
+                title="Login Required"
+                description="Please log in to your account to change your password."
+                icon={MdLockOutline}
+                variant="primary"
+                action={
+                    <Button
+                        text="Login Now"
+                        onClick={() => navigate("/login")}
+                    />
+                }
+            />
+        );
+    }
+
+    if (user?.uid) {
+        return (
+            <EmptyState
+                title="Google Account"
+                description="You signed in using Google. Please manage your password and security settings through your Google account."
+                icon={FcGoogle}
+                variant="primary"
+                action={
+                    <Button
+                        text="Back to Account"
+                        onClick={() => navigate("/account")}
+                    />
+                }
+            />
+        );
     }
 
     return (
@@ -167,7 +199,7 @@ const ChangePassword = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="secondary"
@@ -187,6 +219,7 @@ const ChangePassword = () => {
                     </div>
                 </form>
             </div>
+
         </div>
     );
 };

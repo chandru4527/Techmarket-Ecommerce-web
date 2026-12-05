@@ -22,7 +22,7 @@ const Footer = () => {
 
   const supportLinks = [
     { name: "Contact Us", path: "/contact" },
-    { name: "My Account", path: "/profile" },
+    { name: "My Account", path: "/account" },
     { name: "Wishlist", path: "/wishlist" },
     { name: "Shopping Cart", path: "/cart" },
   ];
@@ -31,7 +31,7 @@ const Footer = () => {
     { name: "About Us", path: "/about" },
     { name: "Our Blog", path: "/blog" },
     { name: "Terms & Conditions", path: "/terms" },
-    { name: "Privacy Policy", path: "/privacy" },
+    { name: "Privacy Policy", path: "/privacy-policy" },
   ];
 
   const socialLinks = [

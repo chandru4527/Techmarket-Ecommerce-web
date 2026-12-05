@@ -114,7 +114,7 @@ const Input = ({
             )}
 
             {!error && helperText && (
-                <p className={twMerge("mt-1 text-xs text-gray-500", helperTextClassName)}>
+                <p className={twMerge("mt-1 text-xs text-gray-500 font-semibold", helperTextClassName)}>
                     {helperText}
                 </p>
             )}

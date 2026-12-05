@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 
 // icons
 import { MdPerson, MdCalendarToday, MdLocationOn, MdEdit, MdLockReset, MdArrowForward, MdClose, } from "react-icons/md";
+import { FcGoogle } from "react-icons/fc";
 
 // components
 import Badge from "../../components/Badge";
@@ -33,6 +34,7 @@ const Profile = () => {
 
   const { data: user, isloading, isError } = useCurrentUser();
   // const { mutateAsync: uploadImg, isPending } = useUploadImage();
+
   const { mutate, isPending } = useUpdateProfile();
 
   const { register, handleSubmit, reset, control, formState: { errors, isSubmitting }, } = useForm({
@@ -53,7 +55,6 @@ const Profile = () => {
   const onSubmit = (data) => {
     const payload = {
       name: data.name,
-      userName: data.username,
       mobile: data.mobile,
       gender: data.gender,
       dateOfBirth: data.dateOfBirth || null,
@@ -64,8 +65,6 @@ const Profile = () => {
         pincode: data.pincode,
       },
     };
-
-    console.log(payload);
 
     mutate(payload, {
       onSuccess: (res) => {
@@ -98,11 +97,11 @@ const Profile = () => {
         >
           <div className="flex items-center gap-4">
             <div className="relative">
-              <ProfileImageUpload value={user?.profileImage} />
+              <ProfileImageUpload edit={false} value={user?.profileImage} helperText={false} />
             </div>
 
             <div className="min-w-0 text-white">
-              <h2 className="truncate text-xl font-bold">{user?.name}</h2>
+              <h2 className="truncate text-xl font-bold uppercase">{user?.name}</h2>
               <p className="mt-1 text-sm text-white/70">{user?.email}</p>
               <Badge text={user?.role} variant="success" className="mt-2" />
             </div>
@@ -157,10 +156,11 @@ const Profile = () => {
             />
 
             <Input
-              label="Email Address"
+              label="Email"
               type="email"
               placeholder="Enter your email"
-              readOnly={!isEditing}
+              readOnly={Boolean(!user?.uid) || !isEditing}
+              disabled={user?.uid}
               {...register("email", {
                 required: "Email is required",
                 pattern: {
@@ -169,6 +169,7 @@ const Profile = () => {
                 },
               })}
               error={errors.email?.message}
+              helperText={user?.uid ? "Google account email cannot be changed" : ""}
             />
 
             <Input
@@ -297,33 +298,51 @@ const Profile = () => {
         )}
       </form>
 
-      <section className=" border border-gray-200 p-3 rounded-md">
-        <div className="mb-2 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
-            <MdLockReset size={20} />
+      {user?.uid ? (
+        <section className="rounded-md border border-gray-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
+              <MdLockReset size={22} />
+            </div>
+            <div>
+              <h3 className="font-bold text-[#061336]">Account Security</h3>
+              <p className="text-xs text-gray-400">Your account is secured with Google</p>
+            </div>
+            <FcGoogle size={24} className="ml-auto shrink-0" />
           </div>
-          <div>
-            <h3 className="font-bold text-[#061336]">Password Change</h3>
-            <p className="text-xs text-gray-400">Manage your account security</p>
+          <p className="mt-3 text-sm text-gray-500">
+            You signed in using your Google account. Manage your password and security settings directly through Google.
+          </p>
+        </section>
+      ) : (
+        <section className=" border border-gray-200 p-3 rounded-md">
+          <div className="mb-2 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
+              <MdLockReset size={20} />
+            </div>
+            <div>
+              <h3 className="font-bold text-[#061336]">Password Change</h3>
+              <p className="text-xs text-gray-400">Manage your account security</p>
+            </div>
           </div>
-        </div>
 
-        <div className="bg-white">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-500">
-              Keep your account secure by updating your password regularly.
-            </p>
+          <div className="bg-white">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-500">
+                Keep your account secure by updating your password regularly.
+              </p>
 
-            <Link
-              to="/account/change-password"
-              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-[#015BFA] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-            >
-              Change Password
-              <MdArrowForward size={18} />
-            </Link>
+              <Link
+                to="/account/change-password"
+                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md bg-[#015BFA] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+              >
+                Change Password
+                <MdArrowForward size={18} />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
     </div>
   );

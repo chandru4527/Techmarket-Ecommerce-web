@@ -22,6 +22,8 @@ import Aboutus from "../pages/user/Aboutus";
 import Contact from "../pages/user/Contact";
 import WishlistPage from "../pages/user/wishlistPage";
 import TermsPage from "../pages/user/TermsPage";
+import PrivacyPolicy from "../pages/user/PrivacyPolicy";
+import Blog from "../pages/user/Blog";
 import Account from "../pages/user/Account";
 import Profile from "../pages/user/Profile";
 import ChangePassword from "../pages/user/ChangePassword";
@@ -79,6 +81,14 @@ const router = createBrowserRouter([
       {
         path: "terms",
         element: <TermsPage />
+      },
+      {
+        path:"privacy-policy",
+        element:<PrivacyPolicy/>
+      },
+      {
+        path:"blog",
+        element:<Blog/>
       },
       {
         path: "account",
