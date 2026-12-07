@@ -4,47 +4,34 @@ import { get, post, put, patch } from "../../api/axios";
 import Endpoints from "../../api/Endpoints";
 
 // Get All Products
-export const useAllProducts = (params = {}) => useInfiniteQuery({
+export const useAllProducts = (params = {}, options = {}) => useInfiniteQuery({
     queryKey: ["products", params],
-    queryFn: ({ pageParam }) =>
-        get(Endpoints.PRODUCTS, {
-            ...params,
-            page: pageParam,
-            limit: 12,
-        }),
+    queryFn: ({ pageParam }) => get(Endpoints.PRODUCTS, {
+        ...params,
+        page: pageParam,
+        limit: 12,
+    }),
     initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) => {
-        const totalPages = lastPage?.data?.totalPages;
-
-        if (totalPages && allPages.length < totalPages) {
-            return allPages.length + 1;
-        }
-
-        return undefined;
+    getNextPageParam: (lastPage) => {
+        const { currentPage, totalPages } = lastPage?.data?.result || {};
+        return currentPage < totalPages ? currentPage + 1 : undefined;
     },
+    enabled: options.enabled ?? true,
     staleTime: 5 * 60 * 1000,
     retry: false,
 });
 
 // Get Single Product
-export const useSingleProduct = (id) => useQuery({
-    queryKey: ["product", id],
-    queryFn: () => get(Endpoints.PRODUCTS_ID(id)),
-    enabled: !!id,
+export const useSingleProduct = (slug) => useQuery({
+    queryKey: ["product", slug],
+    queryFn: () => get(Endpoints.PRODUCTS_SLUG(slug)),
+    enabled: !!slug,
 });
 
 // Get All Categories
 export const useCategories = () => useQuery({
     queryKey: ["categories"],
     queryFn: () => get(Endpoints.CATEGORIES),
-    staleTime: 5 * 60 * 1000,
-    retry: false
-});
-
-// Get All Brands
-export const useBrands = () => useQuery({
-    queryKey: ["brands"],
-    queryFn: () => get(Endpoints.BRANDS),
     staleTime: 5 * 60 * 1000,
     retry: false
 });

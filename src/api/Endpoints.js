@@ -30,7 +30,7 @@ const Endpoints = {
     BANNERS: "/user/banners",
 
     PRODUCTS: "/user/products",
-    PRODUCTS_ID: (id) => `/user/products/${id}`,
+    PRODUCTS_SLUG: (slug) => `/user/products/${slug}`,
     BRANDS: "/user/brands",
     CATEGORIES: "/user/categories",
 

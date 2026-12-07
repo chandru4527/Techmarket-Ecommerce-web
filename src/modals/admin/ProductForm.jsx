@@ -46,11 +46,9 @@ const productSchema = z.object({
     images: z.array(z.any()).min(1, "Upload at least one product image").max(4, "Maximum 4 images allowed"),
     tags: z.array(z.string()),
     highlights: z.array(z.string()),
-    specifications: z.array(
-        z.object({
-            key: z.string(),
-            value: z.string(),
-        })
+    specifications: z.record(
+        z.string(),
+        z.record(z.string(), z.string())
     ),
 }).refine(
     (data) => data.discountPrice === null || data.discountPrice < data.price,
@@ -75,7 +73,7 @@ const defaultValues = {
     images: [],
     tags: [],
     highlights: [],
-    specifications: [],
+    specifications: {},
 };
 
 // Prepare form values
@@ -104,12 +102,7 @@ const getProductValues = (mode, product) => {
         })),
         tags: product.tags || [],
         highlights: product.highlights || [],
-        specifications: Object.entries(product.specifications || {}).map(
-            ([key, value]) => ({
-                key,
-                value: String(value),
-            })
-        ),
+        specifications: product.specifications || {},
     };
 };
 
@@ -124,6 +117,7 @@ const ProductForm = ({ mode = "add", product = null, categories = [], formId, })
     const [tagInput, setTagInput] = useState("");
     const [highlightInput, setHighlightInput] = useState("");
     const [specification, setSpecification] = useState({
+        group: "",
         key: "",
         value: "",
     });
@@ -141,7 +135,7 @@ const ProductForm = ({ mode = "add", product = null, categories = [], formId, })
     const images = watch("images") || [];
     const tags = watch("tags") || [];
     const highlights = watch("highlights") || [];
-    const specifications = watch("specifications") || [];
+    const specifications = watch("specifications") || {};
 
     const price = Number(watch("price")) || 0;
     const discountPrice = Number(watch("discountPrice")) || 0;
@@ -196,32 +190,73 @@ const ProductForm = ({ mode = "add", product = null, categories = [], formId, })
 
     // Add specification
     const addSpecification = () => {
+        const group = specification.group.trim();
         const key = specification.key.trim();
         const value = specification.value.trim();
 
-        if (!key || !value) return;
+        if (!group || !key || !value) return;
 
-        if (specifications.some((item) => item.key.toLowerCase() === key.toLowerCase())) {
-            toastify.error("Specification already exists");
+        const existingGroup = Object.keys(specifications).find(
+            (item) => item.toLowerCase() === group.toLowerCase()
+        );
+
+        const groupName = existingGroup || group;
+        const groupDetails = specifications[groupName] || {};
+
+        const existingKey = Object.keys(groupDetails).some(
+            (item) => item.toLowerCase() === key.toLowerCase()
+        );
+
+        if (existingKey) {
+            toastify.error("Specification already exists in this group");
             return;
         }
 
         setValue(
             "specifications",
-            [...specifications, { key, value }],
-            { shouldDirty: true }
+            {
+                ...specifications,
+                [groupName]: {
+                    ...groupDetails,
+                    [key]: value,
+                },
+            },
+            { shouldDirty: true, shouldValidate: true }
         );
 
-        setSpecification({ key: "", value: "" });
+        setSpecification({
+            group: "",
+            key: "",
+            value: "",
+        });
     };
 
-    // Remove specification
-    const removeSpecification = (index) => {
-        setValue(
-            "specifications",
-            specifications.filter((_, itemIndex) => itemIndex !== index),
-            { shouldDirty: true }
-        );
+    const removeSpecification = (group, key) => {
+        const updatedGroup = { ...specifications[group] };
+        delete updatedGroup[key];
+
+        const updatedSpecifications = { ...specifications };
+
+        if (Object.keys(updatedGroup).length === 0) {
+            delete updatedSpecifications[group];
+        } else {
+            updatedSpecifications[group] = updatedGroup;
+        }
+
+        setValue("specifications", updatedSpecifications, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+    };
+
+    const removeSpecificationGroup = (group) => {
+        const updatedSpecifications = { ...specifications };
+        delete updatedSpecifications[group];
+
+        setValue("specifications", updatedSpecifications, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
     };
 
     // Submit
@@ -282,9 +317,7 @@ const ProductForm = ({ mode = "add", product = null, categories = [], formId, })
                 images: finalImages,
                 tags: values.tags,
                 highlights: values.highlights,
-                specifications: Object.fromEntries(
-                    values.specifications.map(({ key, value }) => [key, value])
-                ),
+                specifications: values.specifications,
             };
 
             // Add or update product
@@ -633,81 +666,154 @@ const ProductForm = ({ mode = "add", product = null, categories = [], formId, })
                 <div className="flex items-center justify-between">
                     <h3 className="flex items-center gap-2 font-semibold text-gray-800">
                         <MdOutlineCategory className="text-[#015BFA]" size={20} />
-                        Specifications
+                        Technical Specifications
                     </h3>
+
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
-                        {specifications.length} Items
+                        {Object.values(specifications).reduce(
+                            (total, group) => total + Object.keys(group).length,
+                            0
+                        )} Items
                     </span>
                 </div>
 
                 {/* Add Specification */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Input
-                        value={specification.key}
-                        onChange={(event) =>
-                            setSpecification({
-                                ...specification,
-                                key: event.target.value,
-                            })
-                        }
-                        placeholder="Property (e.g. Color)"
-                    />
+                <div className="space-y-3 rounded-lg border border-blue-100 bg-blue-50/40 p-4">
+                    <h4 className="text-sm font-semibold text-gray-700">
+                        Add New Specification
+                    </h4>
 
-                    <Input
-                        value={specification.value}
-                        onChange={(event) =>
-                            setSpecification({
-                                ...specification,
-                                value: event.target.value,
-                            })
-                        }
-                        placeholder="Value (e.g. Black)"
-                    />
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                        <Input
+                            label="Specification Group"
+                            value={specification.group}
+                            onChange={(event) =>
+                                setSpecification({
+                                    ...specification,
+                                    group: event.target.value,
+                                })
+                            }
+                            placeholder="e.g. Processor"
+                        />
 
-                    <div className="sm:col-span-2">
-                        <Button
-                            type="button"
-                            text="Add Specification"
-                            icon={MdAdd}
-                            variant="theme"
-                            onClick={addSpecification}
-                            disabled={!specification.key.trim() || !specification.value.trim()}
-                            className="w-full"
+                        <Input
+                            label="Property"
+                            value={specification.key}
+                            onChange={(event) =>
+                                setSpecification({
+                                    ...specification,
+                                    key: event.target.value,
+                                })
+                            }
+                            placeholder="e.g. Generation"
+                        />
+
+                        <Input
+                            label="Value"
+                            value={specification.value}
+                            onChange={(event) =>
+                                setSpecification({
+                                    ...specification,
+                                    value: event.target.value,
+                                })
+                            }
+                            placeholder="e.g. Series 1"
                         />
                     </div>
+
+                    <Button
+                        type="button"
+                        text="Add Specification"
+                        icon={MdAdd}
+                        variant="theme"
+                        onClick={addSpecification}
+                        disabled={
+                            !specification.group.trim() ||
+                            !specification.key.trim() ||
+                            !specification.value.trim()
+                        }
+                        className="w-full"
+                    />
+
+                    <p className="text-xs text-gray-500">
+                        Example: Group = Processor, Property = Generation, Value = Series 1.
+                    </p>
                 </div>
 
-                {/* Specification List */}
-                <div className="min-h-20 space-y-2">
-                    {specifications.length > 0 ? (
-                        specifications.map((item, index) => (
+                {/* Specification Groups */}
+                <div className="space-y-4">
+                    {Object.entries(specifications).length > 0 ? (
+                        Object.entries(specifications).map(([group, details]) => (
                             <div
-                                key={`${item.key}-${index}`}
-                                className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-sm"
+                                key={group}
+                                className="overflow-hidden rounded-lg border border-gray-200 bg-white"
                             >
-                                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-                                    <span className="text-sm font-semibold text-gray-800 capitalize">
-                                        {item.key}
-                                    </span>
-                                    <span className="hidden text-gray-300 sm:block">:</span>
-                                    <span className="wrap-break-word text-sm text-gray-600 capitalize">
-                                        {item.value}
-                                    </span>
+                                {/* Group Header */}
+                                <div className="flex items-center justify-between gap-3 border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-[#015BFA]">
+                                            <MdOutlineCategory size={18} />
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <h4 className="truncate text-sm font-semibold text-gray-800">
+                                                {group}
+                                            </h4>
+                                            <p className="text-xs text-gray-400">
+                                                {Object.keys(details).length} Properties
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => removeSpecificationGroup(group)}
+                                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-red-500 transition hover:bg-red-50"
+                                        title="Remove entire group"
+                                    >
+                                        <MdDelete size={18} />
+                                    </button>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => removeSpecification(index)}
-                                    aria-label={`Remove ${item.key}`}
-                                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition hover:bg-red-50 text-red-500"
-                                >
-                                    <MdDelete size={18} />
-                                </button>
+                                {/* Group Properties */}
+                                <div className="divide-y divide-gray-100">
+                                    {Object.entries(details).map(([key, value]) => (
+                                        <div
+                                            key={key}
+                                            className="flex items-center justify-between gap-3 px-4 py-3"
+                                        >
+                                            <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 sm:grid-cols-2 sm:gap-4">
+                                                <span className="text-sm font-medium text-gray-600">
+                                                    {key}
+                                                </span>
+
+                                                <span className="wrap-break-word text-sm font-semibold text-gray-800">
+                                                    {value}
+                                                </span>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => removeSpecification(group, key)}
+                                                aria-label={`Remove ${key}`}
+                                                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-red-500 transition hover:bg-red-50"
+                                            >
+                                                <MdDelete size={17} />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         ))
                     ) : (
-                        <div className="flex min-h-14 items-center justify-center text-center text-sm text-gray-400">
-                            No specifications added yet. Add product details such as color, size, and material.
+                        <div className="flex min-h-24 flex-col items-center justify-center rounded-lg border border-dashed border-gray-200 px-4 py-6 text-center">
+                            <MdOutlineCategory size={28} className="mb-2 text-gray-300" />
+                            <p className="text-sm font-medium text-gray-500">
+                                No specifications added yet
+                            </p>
+                            <p className="mt-1 text-xs text-gray-400">
+                                Add groups like General Information, Processor, Display, and Battery.
+                            </p>
                         </div>
                     )}
                 </div>
