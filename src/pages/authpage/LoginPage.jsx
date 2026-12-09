@@ -214,7 +214,7 @@ const LoginPage = () => {
               type="button"
               icon={FcGoogle}
               loading={isGoogleLoading}
-              // onClick={handleGoogleLogin}
+              onClick={handleGoogleLogin}
               text="Continue with Google"
               className="flex w-full items-center justify-center gap-3 rounded-md border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#061336] transition-all duration-300 hover:border-[#015BFA] hover:bg-blue-50"
             >

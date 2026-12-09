@@ -34,6 +34,15 @@ const Endpoints = {
     BRANDS: "/user/brands",
     CATEGORIES: "/user/categories",
 
+    CART: "/user/cart",
+
+    // Orders
+    CREATE_ORDER: "/user/orders/create",
+    VERIFY_PAYMENT: "/user/orders/verify",
+
+    ORDERS: "/user/orders",
+    ORDER_ID: (id) => `/user/orders/${id}`,
+
     WISHLIST: "/user/wishlist",
     WISHLIST_ID: (id) => `/user/wishlist/${id}`,
 

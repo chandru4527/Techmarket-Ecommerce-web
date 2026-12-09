@@ -11,6 +11,7 @@ import Button from "../../components/Button";
 
 // hooks
 import { useCurrentUser } from "../../hooks/useAuth";
+import { useCart } from "../../hooks/user/useCart";
 
 // image 
 import images from "../../theme/images";
@@ -22,6 +23,10 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const { data: user, isLoading } = useCurrentUser();
+  const { data: cart, isLoading: isCart } = useCart();
+
+  const cartCount = cart?.items?.reduce(
+    (total, item) => total + item?.quantity, 0) || 0;
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -89,9 +94,16 @@ const Header = () => {
             <Link
               to="/cart"
               className="relative text-[#061336] transition-colors hover:text-[#015BFA]"
-              aria-label="Shopping cart"
+              aria-label={`Shopping cart, ${cartCount} items`}
             >
               <ShoppingBag size={23} strokeWidth={1.8} />
+
+              {!isCart && cartCount > 0 && (
+                <span className="absolute -right-2.5 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full
+                 bg-[#015BFA] px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </Link>
 
             <Button
@@ -107,10 +119,17 @@ const Header = () => {
           <div className="flex items-center gap-4 md:hidden">
             <Link
               to="/cart"
-              className="relative text-[#061336]"
-              aria-label="Shopping cart"
+              className="relative text-[#061336] transition-colors hover:text-[#015BFA]"
+              aria-label={`Shopping cart, ${cartCount} items`}
             >
-              <ShoppingBag size={24} strokeWidth={1.8} />
+              <ShoppingBag size={23} strokeWidth={1.8} />
+
+              {!isCart && cartCount > 0 && (
+                <span className="absolute -right-2.5 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full
+                 bg-[#015BFA] px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </Link>
 
             <Button
@@ -125,7 +144,7 @@ const Header = () => {
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden h-12 items-center justify-between bg-linear-to-r from-blue-700 to-cyan-400 px-6 shadow-md md:flex">
+        <nav className="hidden h-12 items-center justify-between bg-linear-to-r from-[#061336] via-[#015BFA] to-[#00D9D9] px-6 shadow-md md:flex">
           <div className="flex items-center gap-8">
             {navLinks.map((link) => (
               <NavLink
@@ -190,13 +209,6 @@ const Header = () => {
 
         {/* Drawer Content */}
         <div className="h-[calc(100dvh-80px)] overflow-y-auto p-5">
-          {/* Search */}
-          <div className="mb-7">
-            <Input
-              type="search"
-              placeholder="Search products..."
-            />
-          </div>
 
           {/* Navigation */}
           <div>
@@ -252,7 +264,14 @@ const Header = () => {
                   strokeWidth={1.8}
                   className="w-6 shrink-0"
                 />
-                Cart
+
+                <span className="flex-1">Cart</span>
+
+                {!isCart && cartCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#015BFA] px-1.5 text-[11px] font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
               <Button

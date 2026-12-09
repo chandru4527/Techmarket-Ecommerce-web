@@ -23,7 +23,7 @@ import toastify from "../../utils/toastify";
 const createCategorySchema = z.object({
     name: z.string().trim().min(2, "Name must be at least 2 characters").max(50, "Name cannot exceed 50 characters"),
     description: z.string().trim().max(500, "Description cannot exceed 500 characters"),
-    order: z.coerce.number().int("Order must be a whole number").min(0, "Order cannot be negative"),
+    order: z.coerce.number().int("Order must be a whole number").min(1, "Order cannot be negative"),
     isActive: z.boolean(),
 });
 
@@ -42,7 +42,7 @@ const CategoryForm = ({ category = null, mode = "add", formId }) => {
         defaultValues: {
             name: category?.name || "",
             description: category?.description || "",
-            order: category?.order ?? 0,
+            order: category?.order ?? 1,
             isActive: category?.isActive ?? true,
         },
     });

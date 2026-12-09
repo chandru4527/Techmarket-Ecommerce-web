@@ -51,7 +51,7 @@ export const useGoogleLogin = () => {
     return useMutation({
         mutationFn: (firebaseToken) =>
             post(Endpoints.GOOGLE_LOGIN, {
-                googleToken: firebaseToken,
+                idToken: firebaseToken,
                 termsAccepted: true,
             }),
         onSuccess: () => {

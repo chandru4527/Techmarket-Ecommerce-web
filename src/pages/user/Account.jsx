@@ -27,6 +27,9 @@ import toastify from "../../utils/toastify";
 // store
 import useModalStore from "../../store/useModalStore";
 
+// image
+import images from "../../theme/images";
+
 const menuItems = [
     { id: "profile", label: "My Profile", icon: MdPerson, path: "/account/profile" },
     { id: "cart", label: "My Cart", icon: MdShoppingCart, path: "/cart" },

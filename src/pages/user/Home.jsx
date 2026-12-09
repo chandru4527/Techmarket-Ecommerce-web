@@ -239,7 +239,7 @@ const Home = () => {
               <div className="mt-7 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
                 <Link
                   to="/shop"
-                  className="group flex items-center justify-center gap-2 rounded-lg bg-white px-7 py-3.5 text-sm font-bold text-[#015BFA] shadow-lg shadow-blue-950/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#015BFA] hover:text-white"
+                  className="group flex items-center justify-center gap-2 rounded-md bg-white px-7 py-3 text-sm font-bold text-[#015BFA] shadow-lg shadow-blue-950/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#015BFA] hover:text-white"
                 >
                   Shop Deals
                   <ArrowRight

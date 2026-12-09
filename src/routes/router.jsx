@@ -27,6 +27,9 @@ import Blog from "../pages/user/Blog";
 import Account from "../pages/user/Account";
 import Profile from "../pages/user/Profile";
 import ChangePassword from "../pages/user/ChangePassword";
+import CheckoutPage from "../pages/user/CheckoutPage";
+import OrderSuccessPage from "../pages/user/OrderSuccessPage";
+import UserOrderPage from "../pages/user/UserOrderPage";
 
 
 // Admin Pages
@@ -34,14 +37,14 @@ import Dashboard from "../pages/admin/Dashboard";
 import Users from "../pages/admin/Users";
 import SubAdmins from "../pages/admin/SubAdmins";
 import Products from "../pages/admin/Products";
+import Masters from "../pages/admin/Masters";
+import Categories from "../pages/admin/Categories";
 import Banners from "../pages/admin/Banners";
 import AdminProfile from "../pages/admin/AdminProfile";
 import About from "../pages/admin/About";
 
 // Not Found
 import NotFound from "../pages/notfound/NotFound";
-import Masters from "../pages/admin/Masters";
-import Categories from "../pages/admin/Categories";
 
 const router = createBrowserRouter([
 
@@ -65,6 +68,14 @@ const router = createBrowserRouter([
       {
         path: "cart",
         element: <CartPage />,
+      },
+      {
+        path: "/checkout",
+        element: <CheckoutPage />,
+      },
+      {
+        path: "/order-success",
+        element: <OrderSuccessPage />,
       },
       {
         path: "about",
@@ -97,7 +108,7 @@ const router = createBrowserRouter([
           { index: true, element: <Navigate to="profile" replace /> },
           { path: "profile", element: <Profile /> },
           // { path: "payments", element: <Payments /> },
-          // { path: "orders", element: <Orders /> },
+          { path: "orders", element: <UserOrderPage /> },
           // { path: "coupons", element: <Coupons /> },
           // { path: "rewards", element: <Rewards /> },
           // { path: "wallet", element: <Wallet /> },

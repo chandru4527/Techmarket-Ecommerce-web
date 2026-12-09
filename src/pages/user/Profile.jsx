@@ -97,7 +97,7 @@ const Profile = () => {
         >
           <div className="flex items-center gap-4">
             <div className="relative">
-              <ProfileImageUpload edit={false} value={user?.profileImage} helperText={false} />
+              <ProfileImageUpload edit={false} value={user?.profileImage || images.users.avatar} helperText={false} />
             </div>
 
             <div className="min-w-0 text-white">
