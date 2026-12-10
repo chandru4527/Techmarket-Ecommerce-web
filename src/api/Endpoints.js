@@ -12,7 +12,7 @@ const Endpoints = {
     UPLOAD_MULTIPLE_IMAGES: "/media/upload-multiple",
 
     // Admin
-    DASHBOARD_STATS: "/admin/dashboard",
+    DASHBOARD: "/admin/dashboard",
     USERS: "/admin/users",
     SUB_ADMINS: "/admin/sub-admins",
     PRODUCTS_ADMIN: "/admin/products",
@@ -44,7 +44,6 @@ const Endpoints = {
     ORDER_ID: (id) => `/user/orders/${id}`,
 
     WISHLIST: "/user/wishlist",
-    WISHLIST_ID: (id) => `/user/wishlist/${id}`,
 
 };
 

@@ -1,26 +1,45 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { get, post, put, del } from "../../api/axios";
+// api
+import { get, post, del } from "../../api/axios";
 import Endpoints from "../../api/Endpoints";
 
+// get wishlist
+export const useWishlist = () => {
+    return useQuery({
+        queryKey: ["wishlist"],
+        queryFn: () => get(Endpoints.WISHLIST),
+        staleTime: 5 * 60 * 1000,
+        retry: false
+    });
+};
 
-// Get Wishlist
-// export const getWishlist = () => useQuery({
-//     queryKey: ["wishlist"],
-//     queryFn: () => get(Endpoints.WISHLIST),
-//     staleTime: 5 * 60 * 1000,
-//     retry: false,
-// });
+// toggle wishlist
+export const useToggleWishlist = () => {
+    const queryClient = useQueryClient();
 
-// Add to Wishlist
-// export const addToWishlist = () => {
-//     const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id) => post(`${Endpoints.WISHLIST}/${id}`),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["wishlist"]
+            });
+        },
+        retry: false
+    });
+};
 
-//     return useMutation({
-//         mutationFn: (id) => post(Endpoints.WISHLIST_ID(id)),
-//         onSuccess: () => {
-//             queryClient.invalidateQueries({ queryKey: ["wishlist"] });
-//         }
-//     });
-// }
+// clear wishlist
+export const useClearWishlist = () => {
+    const queryClient = useQueryClient();
 
+    return useMutation({
+        mutationFn: () => del(Endpoints.WISHLIST),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["wishlist"]
+            });
+        },
+        retry: false
+    });
+};

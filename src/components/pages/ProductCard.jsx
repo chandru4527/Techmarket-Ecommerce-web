@@ -1,42 +1,105 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
+
+// icons
 import { Heart, Share2, ShoppingCart } from "lucide-react";
+
+// components
 import Image from "../media/Image";
 import Button from "../Button";
-import { formatCurrency } from "../../utils/formatters";
 
-const ProductCard = ({ product, onAddToCart, onToggleWishlist, onShare }) => {
+// hooks
+import { useAddToCart } from "../../hooks/user/useCart";
+import { useWishlist, useToggleWishlist } from "../../hooks/user/useWishlist";
+import { useCurrentUser } from "../../hooks/useAuth";
+
+// utils
+import { formatCurrency } from "../../utils/formatters";
+import toastify from "../../utils/toastify";
+
+const ProductCard = ({ product = null }) => {
+
+    const { data: user } = useCurrentUser();
+    const { mutate: addToCart, isPending: isAdding } = useAddToCart();
+    const { mutate: onToggle, isPending: isWishlisting } = useToggleWishlist();
+    const { data: wishlistData } = useWishlist();
+
+    const wishlist = wishlistData?.result || [];
+
+    const isWishlisted = wishlist.some(
+        (item) => item._id === product._id
+    );
+
     const discount = product.discountPrice
         ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
         : 0;
 
     const productLink = `/products/${product.slug}`;
+    const isOutOfStock = product.stock <= 0;
 
-    const handleShare = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const url = window.location.origin + productLink;
-
-        if (onShare) {
-            onShare(product);
+    const handleShare = async () => {
+        if (!navigator.share) {
+            toastify.error("Your browser does not support system sharing.");
             return;
         }
 
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: product.name, url });
-            } catch (error) {
-                if (error.name !== "AbortError") console.error("Share failed:", error);
-            }
-        } else {
-            try {
-                await navigator.clipboard.writeText(url);
-            } catch (error) {
-                console.error("Copy failed:", error);
+        try {
+            await navigator.share({
+                title: product.name,
+                text: `Check out ${product.name} on TechMarket!`,
+                url: `${window.location.origin}/products/${product.slug}`
+            });
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                console.error("Share error:", error);
+                toastify.error(error.message || "Unable to share product.");
             }
         }
+    };
+
+    const handleAddToCart = () => {
+        if (isOutOfStock || isAdding) return;
+
+        addToCart(
+            {
+                productId: product._id,
+                quantity: 1
+            },
+            {
+                onSuccess: () => {
+                    toastify.success("Product added to cart successfully!");
+                },
+                onError: (error) => {
+                    toastify.error(
+                        error?.response?.data?.message || "Failed to add product to cart."
+                    );
+                }
+            }
+        );
+    };
+
+    const handleWishlist = () => {
+        if (!user) {
+            toastify.error("Please login first to add products to your wishlist.");
+            // navigate("/login");
+            return;
+        }
+
+        if (isWishlisting) return;
+
+        // console.log(product)
+
+        onToggle(product._id, {
+            onSuccess: (data) => {
+                toastify.success(data.message);
+            },
+            onError: (error) => {
+                toastify.error(
+                    error?.response?.data?.message || "Failed to update wishlist."
+                );
+            }
+        });
     };
 
     return (
@@ -62,14 +125,21 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, onShare }) => {
                     </span>
                 )}
 
+                {isOutOfStock && (
+                    <span className="absolute left-3 top-3 z-10 rounded-md bg-red-500 px-2.5 py-1 text-xs font-bold text-white">
+                        Out of Stock
+                    </span>
+                )}
+
                 <div className="absolute right-3 top-4 z-10 flex translate-x-0 flex-col gap-2 opacity-100 transition-all duration-300 lg:translate-x-10 lg:opacity-0 lg:group-hover:translate-x-0 lg:group-hover:opacity-100">
                     <Button
                         type="button"
                         variant="normal"
                         icon={Heart}
-                        onClick={() => onToggleWishlist?.(product)}
-                        aria-label="Add to wishlist"
-                        className={`flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:text-red-500 ${product.isWishlisted ? "text-red-500" : "text-[#061336]"
+                        onClick={handleWishlist}
+                        disabled={isWishlisting}
+                        aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:text-red-500 ${isWishlisted ? "text-red-500 [&_svg]:fill-red-500" : "text-[#061336]"
                             }`}
                     />
 
@@ -83,13 +153,14 @@ const ProductCard = ({ product, onAddToCart, onToggleWishlist, onShare }) => {
                     />
                 </div>
 
-                <div className="absolute w-full bottom-3 z-10 hidden translate-y-full items-end justify-center opacity-0 transition-all duration-500 lg:flex lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+                <div className="absolute bottom-3 z-10 flex w-full items-end justify-center px-2 opacity-100 transition-all duration-500 lg:translate-y-full lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
                     <Button
                         type="button"
-                        text="Add To Cart"
+                        text={isOutOfStock ? "Out of Stock" : isAdding ? "Adding..." : "Add To Cart"}
                         icon={ShoppingCart}
-                        onClick={() => onAddToCart?.(product)}
-                        className="flex w-[90%] items-center justify-center gap-2 rounded-md bg-linear-to-r from-[#015BFA] to-[#00D9D9] py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110"
+                        onClick={handleAddToCart}
+                        disabled={isOutOfStock || isAdding}
+                        className="flex w-[90%] items-center justify-center gap-2 rounded-md bg-linear-to-r from-[#015BFA] to-[#00D9D9] py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                 </div>
             </div>
