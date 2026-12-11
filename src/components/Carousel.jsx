@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 
 // swiper
@@ -26,35 +26,18 @@ const Carousel = ({
     effect = "slide",
     loading = false
 }) => {
-    
-    const navigate = useNavigate();
-    const [activeSlide, setActiveSlide] = useState(0);
 
-    const textVariants = {
-        hidden: {
-            opacity: 0,
-            y: 35
-        },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: 1,
-                ease: [0.22, 1, 0.36, 1]
-            }
-        }
-    };
+    const [activeSlide, setActiveSlide] = useState(0);
 
     if (loading) {
         return (
             <div className="relative w-full animate-pulse overflow-hidden rounded-md bg-gray-200">
                 <div className="flex min-h-64 items-center md:min-h-100 lg:min-h-145">
-                    <div className="w-full max-w-2xl px-5 py-10 md:px-10 lg:px-16">
-                        <div className="h-5 w-32 rounded-full bg-gray-300" />
+                    <div className="w-full max-w-2xl px-5 md:px-10 lg:px-16">
                         <div className="mt-5 h-9 w-3/4 rounded-md bg-gray-300 md:h-12" />
                         <div className="mt-3 h-4 w-full max-w-md rounded bg-gray-300" />
                         <div className="mt-3 h-4 w-2/3 max-w-sm rounded bg-gray-300" />
-                        <div className="mt-8 h-11 w-36 rounded-lg bg-gray-300" />
+                        <div className="mt-8 h-5 w-36 rounded bg-gray-300" />
                     </div>
                 </div>
 
@@ -71,7 +54,7 @@ const Carousel = ({
 
     if (!slides.length) {
         return (
-            <div className="group relative flex h-80 w-full items-center justify-center overflow-hidden rounded-md bg-linear-to-br from-[#061336] via-[#0b2460] to-[#015BFA] sm:h-95 md:h-110 lg:h-145">
+            <div className="group relative flex h-70 w-full items-center justify-center overflow-hidden rounded-md bg-linear-to-br from-[#061336] via-[#0b2460] to-[#015BFA] sm:h-85 md:h-110 lg:h-145">
                 {/* Background Glow */}
                 <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#015BFA]/30 blur-[90px]" />
                 <div className="absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-[#00D9D9]/20 blur-[100px]" />
@@ -125,7 +108,7 @@ const Carousel = ({
                         transition={{ delay: 0.2, duration: 0.6 }}
                         className="mx-auto inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold tracking-wider text-white"
                     >
-                        <span className="h-2 w-2 animate-pulse rounded-full" />
+                        <span className="h-2 w-2 animate-pulse rounded-full text-xs md:text-md" />
                         SOMETHING NEW IS COMING
                     </motion.div>
 
@@ -201,7 +184,7 @@ const Carousel = ({
                 {slides.map((slide, index) => (
                     <SwiperSlide key={slide.id || index}>
 
-                        <div className="relative flex h-80 w-full items-center overflow-hidden bg-[#061336] sm:h-95 md:h-110 lg:h-145">
+                        <div className="relative flex h-65 w-full items-center overflow-hidden bg-[#061336] sm:h-85  md:h-110 lg:h-145">
                             {/* Background Image */}
                             {slide.image && (
                                 <Image
@@ -230,7 +213,7 @@ const Carousel = ({
                                         },
                                     },
                                 }}
-                                className="relative z-10 w-full px-5 py-8 sm:px-8 md:px-12 lg:px-16"
+                                className="relative z-10 w-full px-5 sm:px-8 md:px-12 lg:px-16"
                             >
                                 <div className="max-w-2xl">
                                     <motion.h2
@@ -257,7 +240,7 @@ const Carousel = ({
                                                     transition: { duration: 0.7, ease: "easeOut" },
                                                 },
                                             }}
-                                            className="mt-3 max-w-lg text-xs font-medium leading-5 text-white/75 sm:mt-4 sm:text-sm sm:leading-6 md:text-base md:leading-7 lg:mt-5 lg:text-lg"
+                                            className="mt-3 max-w-lg text-xs font-medium leading-4 text-white/75 sm:mt-4 sm:text-sm sm:leading-6 md:text-base md:leading-7 lg:mt-5 lg:text-lg"
                                         >
                                             {slide.description}
                                         </motion.p>
@@ -277,7 +260,7 @@ const Carousel = ({
                                     >
                                         <Link
                                             to={slide?.link || "/shop"}
-                                            className="inline-flex items-center bg-white gap-2 rounded-md hover:bg-linear-to-r from-[#015BFA] to-[#00D9D9] px-5 py-2.5 text-xs font-bold hover:text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-cyan-400/10 sm:px-7 sm:py-3 sm:text-sm lg:px-9"
+                                            className="inline-flex items-center bg-white gap-2 rounded-md hover:bg-linear-to-r from-[#015BFA] to-[#00D9D9] px-5 py-2 text-xs font-bold hover:text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-cyan-400/10 sm:px-7 sm:py-3 sm:text-sm lg:px-9"
                                         >
                                             Explore Now
                                             <MdArrowForward size={18} />

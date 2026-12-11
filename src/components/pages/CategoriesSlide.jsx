@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
 
 // icons
 import {
@@ -15,7 +14,7 @@ const CategoriesSlide = () => {
         { id: 2, name: "Mobiles", icon: Smartphone, slug: "mobiles" },
         { id: 3, name: "Headphones", icon: Headphones, slug: "headphones" },
         { id: 4, name: "Smart Watches", icon: Watch, slug: "smart-watches" },
-        // { id: 5, name: "Gaming", icon: Gamepad2, slug: "gaming" },
+        { id: 5, name: "Gaming", icon: Gamepad2, slug: "gaming" },
         // { id: 6, name: "Cameras", icon: Camera, slug: "cameras" },
         { id: 7, name: "Keyboards", icon: Keyboard, slug: "keyboards" },
         { id: 8, name: "Mouse", icon: Mouse, slug: "mouse" },
@@ -31,38 +30,7 @@ const CategoriesSlide = () => {
     const duplicatedCategories = [...categories, ...categories];
 
     return (
-        <section className="overflow-hidden py-6 sm:py-10">
-
-            {/* Heading */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="mb-8 flex items-end justify-between"
-            >
-                <div>
-
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#061336] sm:text-3xl lg:text-4xl">
-                        Shop by{" "}
-                        <span className="bg-linear-to-r from-[#015BFA] to-[#00D9D9] bg-clip-text text-transparent">
-                            Categories
-                        </span>
-                    </h2>
-
-                    <p className="mt-3 max-w-lg text-sm leading-6 text-gray-500 sm:text-base">
-                        Explore our wide range of electronics and gadgets.
-                    </p>
-                </div>
-
-                <Link
-                    to="/shop"
-                    className="hidden items-center gap-1 text-sm font-semibold text-[#015BFA] transition hover:text-[#00A6C7] sm:flex"
-                >
-                    View All
-                    <ArrowUpRight size={17} />
-                </Link>
-            </motion.div>
+        <section className="overflow-hidden py-2 md:py-5">
 
             <div className="category-marquee">
                 <div className="category-track">
@@ -73,12 +41,12 @@ const CategoriesSlide = () => {
                             <Link
                                 key={`${category.id}-${index}`}
                                 to={`/shop?category=${category.slug}`}
-                                className="group flex w-32 shrink-0 flex-col items-center gap-3 sm:w-36"
+                                className="group flex w-30 shrink-0 flex-col items-center gap-3 md:w-34"
                             >
                                 {/* Icon Circle */}
-                                <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-gray-100 bg-gray-50 transition-all duration-300 group-hover:border-[#015BFA]/30 group-hover:bg-[#015BFA]/5 group-hover:shadow-lg sm:h-28 sm:w-28">
+                                <div className="relative flex h-22 w-22 items-center justify-center rounded-full border border-gray-100 bg-gray-50 transition-all duration-300 group-hover:border-[#015BFA]/30 group-hover:bg-[#015BFA]/5 group-hover:shadow-lg md:h-28 md:w-28">
                                     <Icon
-                                        size={36}
+                                        size={32}
                                         strokeWidth={1.5}
                                         className="text-[#061336] transition-all duration-300 group-hover:scale-110 group-hover:text-[#015BFA]"
                                     />
@@ -96,16 +64,6 @@ const CategoriesSlide = () => {
                         );
                     })}
                 </div>
-            </div>
-
-            <div className="mt-6 flex justify-center md:hidden">
-                <Link
-                    to="/shop"
-                    className="flex items-center gap-1 text-sm font-semibold text-[#015BFA]"
-                >
-                    View All Categories
-                    <ArrowUpRight size={17} />
-                </Link>
             </div>
 
         </section>

@@ -106,7 +106,7 @@ input::-webkit-credentials-auto-fill-button {
 .category-track {
     display: flex;
     width: max-content;
-    gap: 2rem;
+    gap: 1.5rem;
     animation: category-scroll 40s linear infinite;
 }
 
