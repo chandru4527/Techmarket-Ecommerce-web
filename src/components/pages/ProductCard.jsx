@@ -25,7 +25,7 @@ const ProductCard = ({ product = null, loading = false }) => {
     const { mutate: onToggle, isPending: isWishlisting } = useToggleWishlist();
     const { data: wishlistData } = useWishlist();
 
-     if (loading) {
+    if (loading) {
         return (
             <div className="w-full overflow-hidden rounded-md border border-gray-100 bg-white shadow-md">
                 <div className="aspect-square h-55 w-full animate-pulse bg-gray-200" />
@@ -89,7 +89,7 @@ const ProductCard = ({ product = null, loading = false }) => {
                 },
                 onError: (error) => {
                     toastify.error(
-                        error?.response?.data?.message || "Failed to add product to cart."
+                        user ? error?.response?.data?.message || "Failed to add product to cart." : "please login first"
                     );
                 }
             }

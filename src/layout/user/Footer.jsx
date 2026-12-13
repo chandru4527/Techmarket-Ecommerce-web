@@ -69,7 +69,7 @@ const Footer = () => {
 
       <div className="w-full max-w-360 mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-8 py-8 sm:py-10">
 
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-5">
