@@ -69,28 +69,7 @@ const Aboutus = () => {
   };
 
   return (
-    <div className="space-y-15">
-
-      {/* Introduction */}
-      {/* <Container className="p-0 py-2 shadow-none">
-        <motion.div
-          {...fadeUp}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <h1 className="mt-5 text-3xl font-bold leading-tight text-[#061336] md:text-5xl">
-            Bringing Technology
-            <span className="block bg-linear-to-r from-[#015BFA] to-[#00D9D9] bg-clip-text text-transparent">
-              Closer to You
-            </span>
-          </h1>
-          <p className="mt-5 text-base leading-8 text-gray-500 md:text-lg">
-            Welcome to TechMarket, your destination for discovering the latest
-            electronics, smart gadgets, and technology essentials. We make
-            finding and shopping for your favourite tech products simple and
-            convenient.
-          </p>
-        </motion.div>
-      </Container> */}
+    <div className="space-y-5">
 
       {/* Our Story */}
       <Container className="p-0 shadow-none overflow-hidden">
@@ -108,7 +87,7 @@ const Aboutus = () => {
           </p>
         </motion.div>
 
-        <div className="grid min-w-0 items-stretch gap-10 md:grid-cols-2">
+        <div className="grid min-w-0 items-stretch gap-10 lg:grid-cols-2">
 
           {/* Left Section */}
           <motion.div
@@ -141,7 +120,7 @@ const Aboutus = () => {
             </div>
 
             {/* Floating Card */}
-            <div className="absolute z-40 bottom-2 right-4 hidden rounded-md border border-gray-200 bg-white p-4 shadow-lg md:block md:right-2">
+            <div className="absolute z-40 bottom-2 right-4 rounded-md border border-gray-200 bg-white p-4 shadow-lg md:right-2">
               <div className="flex items-center gap-3">
                 <div className="rounded-md bg-blue-50 p-3 text-[#015BFA]">
                   <Sparkles size={25} />
@@ -202,6 +181,44 @@ const Aboutus = () => {
         </div>
       </Container>
 
+      {/* Our Values */}
+      <Container className="p-0 shadow-none">
+        <motion.div {...fadeUp} className="mb-8 px-3 text-center sm:mb-10 md:mb-12">
+          <h2 className="mt-5 text-2xl font-bold text-[#061336] sm:text-3xl md:text-4xl">
+            What We Believe In
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:mt-4 sm:text-base sm:leading-7">
+            The principles that shape our decisions and the experience we
+            aim to deliver.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 gap-4 px-3 sm:gap-5 lg:grid-cols-3 lg:px-0">
+          {values.map((item, index) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 25 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: index * 0.15 }}
+              className="group flex flex-col items-center rounded-xl border border-gray-100 bg-white px-5 py-7 text-center transition-all duration-300 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg sm:px-6 sm:py-8 md:px-8"
+            >
+              <div className="mb-4 inline-flex rounded-xl bg-linear-to-r from-[#015BFA] to-[#00D9D9] p-3.5 text-white shadow-md transition-transform duration-300 group-hover:scale-110 sm:mb-5 sm:p-4">
+                <item.icon size={26} className="sm:h-7 sm:w-7" />
+              </div>
+
+              <h3 className="text-lg font-bold text-[#061336] sm:text-xl">
+                {item.title}
+              </h3>
+
+              <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500 sm:mt-3 sm:text-base sm:leading-7">
+                {item.desc}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </Container>
+
       {/* Why Choose Us */}
       <Container className="p-0 shadow-none">
         <motion.div {...fadeUp} className="mb-12 text-center">
@@ -233,40 +250,6 @@ const Aboutus = () => {
               <p className="mt-3 text-sm leading-4 text-gray-500">
                 {item.desc}
               </p>
-            </motion.div>
-          ))}
-        </div>
-      </Container>
-
-      {/* Our Values */}
-      <Container className="p-0 shadow-none">
-        <motion.div {...fadeUp} className="mb-12 text-center">
-          <h2 className="mt-5 text-3xl font-bold text-[#061336] md:text-4xl">
-            What We Believe In
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl leading-7 text-gray-500">
-            The principles that shape our decisions and the experience we
-            aim to deliver.
-          </p>
-        </motion.div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {values.map((item, index) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.15 }}
-              className="rounded-md border border-gray-100 bg-white p-8 text-center transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="mx-auto mb-5 inline-flex rounded-md bg-linear-to-r from-[#015BFA] to-[#00D9D9] p-4 text-white">
-                <item.icon size={28} />
-              </div>
-              <h3 className="text-xl font-bold text-[#061336]">
-                {item.title}
-              </h3>
-              <p className="mt-3 leading-7 text-gray-500">{item.desc}</p>
             </motion.div>
           ))}
         </div>

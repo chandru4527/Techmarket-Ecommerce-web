@@ -223,7 +223,7 @@ const Blog = () => {
                 </div>
 
                 {/* Categories */}
-                <div className="flex gap-2 overflow-x-auto pb-2">
+                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
                     {categories.map((category) => (
                         <Button
                             key={category}

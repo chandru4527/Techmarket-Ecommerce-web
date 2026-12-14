@@ -18,7 +18,7 @@ const Confirmation = ({
         warning: { icon: "bg-yellow-50 text-yellow-600" },
         success: { icon: "bg-green-50 text-green-600" },
         info: { icon: "bg-blue-50 text-blue-600" },
-        primary: { icon: "bg-[#AC1E44]/10 text-[#AC1E44]" },
+        primary: { icon: "bg-blue-50 text-blue-600" },
     };
 
     const currentVariant = variants[variant] || variants.danger;

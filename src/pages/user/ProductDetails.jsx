@@ -1,5 +1,5 @@
 import React, { useState, } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 
 // icons
@@ -17,6 +17,7 @@ import ProductCard from "../../components/pages/ProductCard";
 // hooks
 import { useSingleProduct, useAllProducts } from "../../hooks/user/useShop";
 import { useAddToCart } from "../../hooks/user/useCart";
+import { useCurrentUser } from "../../hooks/useAuth";
 
 // utils
 import { formatCurrency } from "../../utils/formatters";
@@ -25,8 +26,11 @@ import toastify from "../../utils/toastify";
 const ProductDetails = () => {
 
   const { slug } = useParams();
+  const navigate = useNavigate();
 
   const { data, isLoading, isError, error } = useSingleProduct(slug);
+  const { data: user, } = useCurrentUser();
+
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -107,19 +111,24 @@ const ProductDetails = () => {
           toastify.success("Product added to cart successfully!");
         },
         onError: (error) => {
-          toastify.error(
-            error?.response?.data?.message || "Failed to add product to cart."
-          );
+          toastify.error(user ? error?.response?.data?.message || "Failed to add product to cart." : "please login first");
         }
       }
     );
   };
 
   const handleBuyNow = () => {
-    // Connect your Buy Now functionality here.
-    console.log("Buy now:", {
-      product,
-      quantity
+    if (product.stock <= 0) {
+      toastify.error("This product is out of stock!");
+      return;
+    }
+
+    navigate("/checkout", {
+      state: {
+        buyNow: true,
+        product,
+        quantity,
+      },
     });
   };
 
@@ -263,7 +272,7 @@ const ProductDetails = () => {
       </div>
 
       {/* Product Information */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-12">
 
         {/* Product Images */}
         <motion.div
@@ -292,11 +301,11 @@ const ProductDetails = () => {
               )}
             </button>
 
-            <div className="flex aspect-square items-center justify-center overflow-hidden">
+            <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-4 sm:p-6 lg:p-8">
               <Image
                 src={images[selectedImage]?.url}
                 alt={images[selectedImage]?.alt || product.name}
-                className="h-full w-full object-contain transition-transform duration-500 hover:scale-105"
+                className="h-full w-full object-contain transition-transform duration-500"
               />
             </div>
 

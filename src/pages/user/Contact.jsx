@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
+import { useForm } from "react-hook-form";
 
 // icons
 import { MdEmail, MdPhone, MdLocationOn, MdAccessTime, MdArrowForward, } from "react-icons/md";
@@ -8,6 +9,9 @@ import { MdEmail, MdPhone, MdLocationOn, MdAccessTime, MdArrowForward, } from "r
 import Button from "../../components/Button";
 import Input from "../../components/forms/Input";
 import Textarea from "../../components/forms/Textarea";
+
+// utils
+import toastify from "../../utils/toastify";
 
 const Contact = () => {
 
@@ -38,16 +42,41 @@ const Contact = () => {
     },
   ];
 
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting }, } = useForm({
+    mode: "onBlur",
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      subject: "",
+      message: "",
+    },
+  });
+
+  const onSubmit = async (data) => {
+    try {
+      // console.log("Contact Form Data:", data);
+
+      // Connect your contact API here.
+
+      toastify.success("Form validated successfully!");
+      reset();
+    } catch (error) {
+      toastify.error(
+        error?.response?.data?.message || "Failed to submit your message."
+      );
+    }
+  };
+
   return (
     <div className="space-y-5">
-
+      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="mb-14 text-center"
       >
-
         <h1 className="mt-5 text-3xl font-bold text-[#061336] md:text-5xl">
           Get in Touch
           <span className="block text-[#015BFA]">
@@ -62,7 +91,6 @@ const Contact = () => {
       </motion.div>
 
       <div className="grid items-stretch gap-12 lg:grid-cols-2 lg:gap-16">
-
         {/* Left Section - Map & Contact Information */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
@@ -71,14 +99,12 @@ const Contact = () => {
           transition={{ duration: 0.6 }}
           className="flex flex-col"
         >
-
-          {/* Map Heading */}
           <h2 className="mb-5 text-2xl font-bold text-[#061336]">
             Find Us Here
           </h2>
 
           {/* Google Map */}
-          <div className="overflow-hidden bg-gray-50">
+          <div className="overflow-hidden rounded-md bg-gray-100">
             <iframe
               title="TechMarket Location"
               src="https://maps.google.com/maps?q=Tamil%20Nadu%2C%20India&t=&z=7&ie=UTF8&iwloc=&output=embed"
@@ -93,7 +119,6 @@ const Contact = () => {
 
           {/* Contact Information */}
           <div className="mt-8 flex-1">
-
             <h2 className="mt-4 text-2xl font-bold text-[#061336]">
               Get in Touch With Us
             </h2>
@@ -143,7 +168,7 @@ const Contact = () => {
           className="flex flex-col"
         >
           <div className="mb-5">
-            <h2 className=" text-2xl font-bold text-[#061336]">
+            <h2 className="text-2xl font-bold text-[#061336]">
               Leave Us a Message
             </h2>
 
@@ -153,55 +178,114 @@ const Contact = () => {
             </p>
           </div>
 
-          <form className="space-y-5">
-
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {/* Name */}
             <Input
               label="Name"
               type="text"
               placeholder="Enter your full name"
+              error={errors.name?.message}
+              {...register("name", {
+                required: "Name is required.",
+                minLength: {
+                  value: 3,
+                  message: "Name must be at least 3 characters.",
+                },
+                maxLength: {
+                  value: 50,
+                  message: "Name cannot exceed 50 characters.",
+                },
+                pattern: {
+                  value: /^[a-zA-Z\s]+$/,
+                  message: "Name can only contain letters and spaces.",
+                },
+              })}
             />
 
-            <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
-
+            {/* Email & Phone */}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <Input
                 label="Email"
                 type="email"
                 placeholder="Enter your email"
+                error={errors.email?.message}
+                {...register("email", {
+                  required: "Email is required.",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Enter a valid email address.",
+                  },
+                })}
               />
 
               <Input
                 label="Phone"
                 type="tel"
                 placeholder="Enter phone number"
+                error={errors.phone?.message}
+                {...register("phone", {
+                  required: "Phone number is required.",
+                  pattern: {
+                    value: /^[6-9]\d{9}$/,
+                    message: "Enter a valid 10-digit mobile number.",
+                  },
+                })}
               />
             </div>
 
+            {/* Subject */}
             <Input
               label="Subject"
               type="text"
               placeholder="Enter message subject"
+              error={errors.subject?.message}
+              {...register("subject", {
+                required: "Subject is required.",
+                minLength: {
+                  value: 5,
+                  message: "Subject must be at least 5 characters.",
+                },
+                maxLength: {
+                  value: 100,
+                  message: "Subject cannot exceed 100 characters.",
+                },
+              })}
             />
 
+            {/* Message */}
             <Textarea
               label="Message"
-              placeholder="Type here..."
-              rows={6}
+              placeholder="Type your message here..."
+              rows={5}
+              showCount
+              maxLength={400}
+              error={errors.message?.message}
+              {...register("message", {
+                required: "Message is required.",
+                minLength: {
+                  value: 10,
+                  message: "Message must be at least 10 characters.",
+                },
+                maxLength: {
+                  value: 1000,
+                  message: "Message cannot exceed 1000 characters.",
+                },
+              })}
             />
 
+            {/* Submit Button */}
             <Button
               type="submit"
               variant="primary"
               icon={MdArrowForward}
               iconPosition="end"
-              text="Send Message"
+              text={isSubmitting ? "Sending..." : "Send Message"}
+              disabled={isSubmitting}
               className="flex items-center gap-3 py-3"
             />
-
           </form>
         </motion.div>
-
       </div>
-
     </div>
   );
 };
