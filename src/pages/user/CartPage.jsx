@@ -20,13 +20,20 @@ import { useCart, useRemoveFromCart, useUpdateCartQuantity, useClearCart } from 
 // Utils
 import { formatCurrency } from "../../utils/formatters";
 
+// store
+import useModalStore from "../../store/useModalStore";
+import Confirmation from "../../modals/Confirmation";
+
 const CartPage = () => {
+
   const navigate = useNavigate();
+
+  const { openModal, closeModal, setActionLoading } = useModalStore();
 
   const { data: cart, isLoading, isError, error } = useCart();
   const removeMutation = useRemoveFromCart();
   const updateMutation = useUpdateCartQuantity();
-  const clearMutation = useClearCart();
+  const { mutate: clearCart, isPending: isClearing } = useClearCart();
 
   const cartItems = cart?.items || [];
 
@@ -91,18 +98,39 @@ const CartPage = () => {
   };
 
   const handleClearCart = () => {
-    if (!window.confirm("Are you sure you want to clear your cart?")) {
-      return;
-    }
+    openModal({
+      title: "Clear Cart",
+      icon: MdShoppingBag,
+      content: (
+        <Confirmation
+          icon={MdShoppingBag}
+          variant="primary"
+          title="Clear Cart"
+          message="Are you sure you want to remove all products from your cart? This action cannot be undone."
+        />
+      ),
+      size: "md",
+      action: {
+        label: "Clear Cart",
+        loadingText: "Clearing...",
+        onClick: () => {
+          setActionLoading(true);
 
-    clearMutation.mutate(undefined, {
-      onSuccess: () => toast.success("Cart cleared successfully."),
-      onError: (error) => {
-        toast.error(
-          error?.response?.data?.message ||
-          "Unable to clear cart."
-        );
-      }
+          clearCart(undefined, {
+            onSuccess: () => {
+              toast.success("Cart cleared successfully.");
+              closeModal();
+            },
+            onError: (error) => {
+              setActionLoading(false);
+              toast.error(
+                error?.response?.data?.message ||
+                "Unable to clear cart. Please try again."
+              );
+            },
+          });
+        },
+      },
     });
   };
 
@@ -134,26 +162,22 @@ const CartPage = () => {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-360 px-4 py-10 sm:px-6 lg:px-8">
-        <EmptyState
-          title="Unable to Load Cart"
-          description={
-            error?.response?.data?.message ||
-            "Something went wrong while fetching your cart."
-          }
-          variant="danger"
-          size="lg"
-          className="min-h-[50vh]"
-          action={
-            <button
-              onClick={() => navigate(0)}
-              className="rounded-lg bg-[#015BFA] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#061336]"
-            >
-              Try Again
-            </button>
-          }
-        />
-      </div>
+      <EmptyState
+        title="Unable to Load Cart"
+        description={
+          "Something went wrong while fetching your cart."
+        }
+        variant="danger"
+        size="lg"
+        // className="min-h-[50vh]"
+        action={
+          <Button
+            onClick={() => navigate("/")}
+            text="Try Again"
+            className="rounded-md bg-[#015BFA] px-6 py-2 text-sm font-semibold text-white transition hover:bg-[#061336]"
+          />
+        }
+      />
     );
   }
 
@@ -170,7 +194,7 @@ const CartPage = () => {
           action={
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#015BFA] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#061336]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#015BFA] px-6 py-2.5 text-sm font-semibold text-white transition] hover:bg-blue-700"
             >
               <MdShoppingBag size={19} />
               Continue Shopping
@@ -183,6 +207,7 @@ const CartPage = () => {
 
   return (
     <div className="">
+
       {/* Page Heading */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
@@ -204,11 +229,11 @@ const CartPage = () => {
 
         <Button
           onClick={handleClearCart}
-          disabled={clearMutation.isPending}
+          disabled={isClearing}
           variant="transparent"
           text="Clear Cart"
           loadingText="Clearing..."
-          loading={clearMutation.isPending}
+          loading={isClearing}
           icon={MdDeleteOutline}
           className="inline-flex items-center gap-2 rounded-md border border-red-100 px-4 py-2.5 text-sm font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
         />
