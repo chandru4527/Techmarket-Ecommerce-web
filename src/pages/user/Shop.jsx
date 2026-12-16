@@ -1,78 +1,112 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useInView } from "react-intersection-observer";
+import { useDebounce } from "use-debounce";
 
 // icons
-import { MdTune, MdRefresh, MdInventory2, MdClose, MdCloudOff, MdSearch, } from "react-icons/md";
+import {
+  MdTune, MdRefresh, MdInventory2, MdClose, MdCloudOff, MdShoppingBag,
+  MdOutlineCategory, MdFilterList, MdSort,
+} from "react-icons/md";
 
 // components
 import Button from "../../components/Button";
 import EmptyState from "../../components/EmptyState";
 import Loader from "../../components/Loader";
-import Select from "../../components/forms/Select";
 import Input from "../../components/forms/Input";
-
+import Select from "../../components/forms/Select";
 import ProductCard from "../../components/pages/ProductCard";
 
 // hooks
 import { useAllProducts, useCategories } from "../../hooks/user/useShop";
 
 const Shop = () => {
+
   const [searchParams, setSearchParams] = useSearchParams();
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [brandInput, setBrandInput] = useState("");
+
+  const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
+  const [brandInput, setBrandInput] = useState(searchParams.get("brand") || "");
+
+  // Debounce
+  const [debouncedSearch] = useDebounce(searchInput, 450);
+  const [debouncedBrand] = useDebounce(brandInput, 450);
 
   // URL Filters
+  const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
   const brand = searchParams.get("brand") || "";
   const sort = searchParams.get("sort") || "newest";
-  const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
-  const inStock = searchParams.get("inStock") || "";
 
-  // Sync Brand Input
+  // Update Filters
+  const updateFilter = useCallback(
+    (key, value) => {
+      const params = new URLSearchParams(searchParams);
+
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
+
+      params.delete("page");
+      setSearchParams(params);
+    },
+    [searchParams, setSearchParams]
+  );
+
   useEffect(() => {
-    setBrandInput(brand);
-  }, [brand]);
+    document.body.style.overflow = isFilterOpen ? "hidden" : "";
 
-  // Update URL Filters
-  const updateFilter = (key, value) => {
-    const params = new URLSearchParams(searchParams);
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isFilterOpen]);
 
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
+  // Debounced Search
+  useEffect(() => {
+    const value = debouncedSearch.trim();
+
+    if (value !== search) {
+      updateFilter("search", value);
     }
+  }, [debouncedSearch, search, updateFilter]);
 
-    params.delete("page");
-    setSearchParams(params);
-  };
+  // Debounced Brand
+  useEffect(() => {
+    const value = debouncedBrand.trim();
+
+    if (value !== brand) {
+      updateFilter("brand", value);
+    }
+  }, [debouncedBrand, brand, updateFilter]);
+
+  // Sync Inputs With URL
+  useEffect(() => {
+    setSearchInput(search);
+    setBrandInput(brand);
+  }, [search, brand]);
 
   // Clear Filters
   const clearFilters = () => {
+    setSearchInput("");
     setBrandInput("");
     setSearchParams({});
   };
 
-  // Brand Search
-  const handleBrandSearch = () => {
-    updateFilter("brand", brandInput.trim());
-  };
-
   // API Query Params
   const queryParams = useMemo(() => {
-    const params = {};
+    const params = { sort };
 
+    if (search) params.search = search;
     if (category) params.category = category;
     if (brand) params.brand = brand;
-    if (minPrice) params.minPrice = minPrice;
     if (maxPrice) params.maxPrice = maxPrice;
-    if (inStock) params.inStock = inStock;
-    if (sort) params.sort = sort;
 
     return params;
-  }, [category, brand, minPrice, maxPrice, inStock, sort]);
+  }, [search, category, brand, maxPrice, sort]);
 
   // API Hooks
   const {
@@ -88,28 +122,22 @@ const Shop = () => {
   const { data: categoryData } = useCategories();
 
   // Products
-  const products = useMemo(() => {
-    return productData?.pages?.flatMap(
+  const products =
+    productData?.pages?.flatMap(
       (page) => page?.result?.products || []
     ) || [];
-  }, [productData]);
-
-  // Total Products
-  const totalProducts = productData?.pages?.[0]?.result?.totalProducts || 0;
 
   // Categories
-  const categories = useMemo(() => {
-    return (categoryData?.result || []);
-  }, [categoryData]);
+  const categories = categoryData?.result || [];
 
   // Category Options
-  const categoryOptions = useMemo(() => [
+  const categoryOptions = [
     { label: "All Categories", value: "" },
     ...categories.map((item) => ({
       label: item.name,
       value: item.slug || item._id,
     })),
-  ], [categories]);
+  ];
 
   // Sort Options
   const sortOptions = [
@@ -121,94 +149,61 @@ const Shop = () => {
     { label: "Name: Z to A", value: "name-z-a" },
   ];
 
-  // Top Categories
-  const topCategories = useMemo(() => [
-    { label: "All Products", value: "" },
-    ...categories.slice(0, 7).map((item) => ({
-      label: item.name,
-      value: item.slug || item._id,
-    })),
-  ], [categories]);
+  // Active Filters
+  const activeFilterCount = [
+    search,
+    category,
+    brand,
+    maxPrice,
+    sort !== "newest" ? sort : "",
+  ].filter(Boolean).length;
 
-  // Filter Drawer
-  const openFilter = () => {
-    document.body.style.overflow = "hidden";
-    setIsFilterOpen(true);
-  };
-
-  const closeFilter = () => {
-    document.body.style.overflow = "";
-    setIsFilterOpen(false);
-  };
-
-  useEffect(() => {
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
+  const hasActiveFilters = Boolean(
+    search || category || brand || maxPrice
+  );
 
   // Infinite Scroll
   const { ref: observerRef } = useInView({
     threshold: 0,
     onChange: (inView) => {
-      if (inView && hasNextPage && !isFetchingNextPage) {
+      if (inView && hasNextPage && !isFetchingNextPage && !isLoading) {
         fetchNextPage();
       }
     },
   });
 
-  // Reusable Filter Fields
+  // Filter Content
   const renderFilters = () => (
+    <div className="space-y-4">
 
-    <div className="space-y-5">
-
+      {/* Search */}
+      <Input
+        label="Search Products"
+        type="search"
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        placeholder="Search products..."
+      />
       {/* Category */}
       <Select
         label="Category"
-        name="category"
+        icon={MdOutlineCategory}
+        iconClassName="text-blue-600"
+        name="mobileCategory"
         value={category}
         options={categoryOptions}
         onChange={(e) => updateFilter("category", e.target.value)}
       />
 
-      {/* Brand Search */}
-      <div className="space-y-2">
-
-        <Input
-          label="Search Brand"
-          type="search"
-          value={brandInput}
-          onChange={(e) => setBrandInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") handleBrandSearch();
-          }}
-          placeholder="Search brand..."
-          className="w-full rounded-md border border-gray-200 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-[#015BFA] focus:ring-2 focus:ring-blue-100"
-        />
-
-        <Button
-          text="Search Brand"
-          icon={MdSearch}
-          onClick={handleBrandSearch}
-          className="w-full"
-        />
-      </div>
-
-      {/* Minimum Price */}
-      <Select
-        label="Minimum Price"
-        name="minPrice"
-        value={minPrice}
-        options={[
-          { label: "Any Price", value: "" },
-          { label: "₹1,000+", value: "1000" },
-          { label: "₹5,000+", value: "5000" },
-          { label: "₹10,000+", value: "10000" },
-          { label: "₹25,000+", value: "25000" },
-          { label: "₹50,000+", value: "50000" },
-        ]}
-        onChange={(e) => updateFilter("minPrice", e.target.value)}
+      {/* Brand */}
+      <Input
+        label="Brand"
+        type="search"
+        value={brandInput}
+        onChange={(e) => setBrandInput(e.target.value)}
+        placeholder="Search brand..."
       />
+
 
       {/* Maximum Price */}
       <Select
@@ -226,167 +221,198 @@ const Shop = () => {
         onChange={(e) => updateFilter("maxPrice", e.target.value)}
       />
 
-      {/* Availability */}
+      {/* Sort */}
       <Select
-        label="Availability"
-        name="inStock"
-        value={inStock}
-        options={[
-          { label: "All Products", value: "" },
-          { label: "In Stock", value: "true" },
-          { label: "Out of Stock", value: "false" },
-        ]}
-        onChange={(e) => updateFilter("inStock", e.target.value)}
+        label="Sort Products"
+        name="mobileSort"
+        icon={MdSort}
+        iconClassName="text-blue-600"
+        value={sort}
+        options={sortOptions}
+        onChange={(e) => updateFilter("sort", e.target.value)}
       />
+
     </div>
   );
 
   return (
-    <div className="space-y-6">
-      {/* Shop Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#061336] sm:text-3xl">
-          Shop All Products
+    <div className="space-y-5">
+
+      {/* Shop Heading */}
+      <section>
+        <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#015BFA]">
+          <MdShoppingBag size={17} />
+          TechMarket Store
+        </div>
+
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#061336] sm:text-4xl lg:text-5xl">
+          Explore Products
         </h1>
 
-        <p className="mt-2 text-sm text-gray-500">
-          Find your favorite gadgets and latest technology.
+        <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500 sm:text-base">
+          Discover the latest technology, explore top brands
+          and find the perfect products for your everyday needs.
         </p>
-      </div>
+      </section>
 
-      {/* Category Badges */}
-      {categories.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {topCategories.map((item) => {
-            const isActive = category === item.value;
+      {/* Desktop Search & Filter Toolbar */}
+      <section className="space-y-4">
 
-            return (
-              <button
-                key={item.value || "all"}
-                onClick={() => updateFilter("category", item.value)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-all ${isActive
-                  ? "border-[#015BFA] bg-[#015BFA] text-white shadow-md shadow-blue-100"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-[#015BFA] hover:text-[#015BFA]"
-                  }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="hidden grid-cols-1 gap-3 md:grid-cols-2 lg:grid lg:grid-cols-[minmax(200px,1fr)_190px_190px]">
+
+          {/* Search */}
+          <Input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search products..."
+          />
+
+          {/* Category */}
+          <Select
+            icon={MdOutlineCategory}
+            iconClassName="text-blue-600"
+            name="category"
+            value={category}
+            options={categoryOptions}
+            onChange={(e) => updateFilter("category", e.target.value)}
+          />
+
+          {/* Sort */}
+          <Select
+            name="sort"
+            icon={MdSort}
+            iconClassName="text-blue-600"
+            value={sort}
+            options={sortOptions}
+            onChange={(e) => updateFilter("sort", e.target.value)}
+          />
         </div>
-      )}
 
-      {/* Shop Content */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+        {/* Mobile Filter Button */}
+        <div className="lg:hidden">
+          <button
+            onClick={() => setIsFilterOpen(true)}
+            className="relative flex w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#061336] transition hover:border-[#015BFA] hover:text-[#015BFA]"
+          >
+            <MdFilterList size={20} />
+            Filters
 
-        {/* Desktop Sidebar */}
-        <aside className="hidden h-fit space-y-5 rounded-md border border-gray-100 bg-white p-4 lg:block">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <MdTune className="text-xl text-[#015BFA]" />
-              <h2 className="font-semibold text-[#061336]">
-                Filters
-              </h2>
-            </div>
+            {activeFilterCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#015BFA] px-1 text-[10px] text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Active Filters */}
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-gray-500">
+              Applied:
+            </span>
+
+            {search && (
+              <button
+                onClick={() => setSearchInput("")}
+                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+              >
+                {search}
+                <MdClose size={15} />
+              </button>
+            )}
+
+            {category && (
+              <button
+                onClick={() => updateFilter("category", "")}
+                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+              >
+                {categories.find(
+                  (item) => (item.slug || item._id) === category
+                )?.name || "Category"}
+                <MdClose size={15} />
+              </button>
+            )}
+
+            {brand && (
+              <button
+                onClick={() => setBrandInput("")}
+                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+              >
+                Brand: {brand}
+                <MdClose size={15} />
+              </button>
+            )}
+
+            {maxPrice && (
+              <button
+                onClick={() => updateFilter("maxPrice", "")}
+                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+              >
+                Under ₹{Number(maxPrice).toLocaleString("en-IN")}
+                <MdClose size={15} />
+              </button>
+            )}
 
             <button
               onClick={clearFilters}
-              className="flex items-center gap-1 text-xs font-medium text-gray-500 transition hover:text-[#015BFA]"
+              className="text-xs font-semibold text-gray-500 underline underline-offset-2 transition hover:text-red-500"
             >
-              <MdRefresh className="text-base" />
-              Clear All
+              Clear all
             </button>
           </div>
+        )}
+      </section>
 
-          {renderFilters()}
-        </aside>
+      {/* Products Section */}
+      <section className="space-y-5">
 
-        {/* Products Section */}
-        <section className="min-w-0 space-y-5">
-
-          {/* Products Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-100 bg-white p-3">
-            <div>
-              <h2 className="font-semibold text-[#061336]">
-                All Products
-              </h2>
-
-              <p className="text-xs text-gray-500">
-                {totalProducts} products available
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-
-              {/* Mobile Filter Button */}
+        {/* Error */}
+        {isError && !isLoading && (
+          <EmptyState
+            icon={MdCloudOff}
+            variant="primary"
+            title="Something went wrong!"
+            description="We couldn't load the products. Please check your connection and try again."
+            action={
               <Button
-                text="Filters"
-                icon={MdTune}
-                variant="outline"
-                onClick={openFilter}
-                className="lg:hidden"
+                text="Try Again"
+                onClick={() => refetch()}
               />
+            }
+          />
+        )}
 
-              {/* Sort */}
-              <div className="w-44 sm:w-48">
-                <Select
-                  name="sort"
-                  value={sort}
-                  options={sortOptions}
-                  onChange={(e) => updateFilter("sort", e.target.value)}
-                />
-              </div>
+        {/* Product Grid */}
+        {!isError && (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-4 lg:grid-cols-5 lg:gap-5">
 
-            </div>
-
-          </div>
-
-          {/* Loading */}
-          {isLoading && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
-              {[...Array(8)].map((_, index) => (
-                <div
+            {isLoading && products.length === 0
+              ? Array.from({ length: 15 }).map((_, index) => (
+                <ProductCard
                   key={index}
-                  className="h-72 animate-pulse rounded-md bg-gray-100"
+                  loading={true}
                 />
-              ))}
-            </div>
-          )}
-
-          {/* Error */}
-          {isError && !isLoading && (
-            <EmptyState
-              icon={MdCloudOff}
-              title="Something went wrong!"
-              description="We couldn't load the products. Please check your connection and try again."
-              action={
-                <Button
-                  text="Try Again"
-                  onClick={() => refetch()}
-                />
-              }
-            />
-          )}
-
-          {/* Product Grid */}
-          {!isLoading && !isError && products.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
-              {products.map((product) => (
+              ))
+              : products.map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}
                 />
               ))}
-            </div>
-          )}
 
-          {/* Empty State */}
-          {!isLoading && !isError && products.length === 0 && (
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && !isError && products.length === 0 && (
+          <div className="rounded-md border border-gray-100 bg-white px-4 py-12">
             <EmptyState
               icon={MdInventory2}
               iconClassName="text-blue-600"
               title="No Products Found"
-              description="We couldn't find products matching your selected filters. Try changing or clearing your filters."
+              description="Try changing your search or removing some filters to discover more products."
               size="lg"
               action={
                 <Button
@@ -396,87 +422,95 @@ const Shop = () => {
                 />
               }
             />
-          )}
+          </div>
+        )}
 
-          {/* Infinite Scroll Trigger */}
-          {!isLoading && !isError && hasNextPage && (
-            <div
-              ref={observerRef}
-              className="flex min-h-16 items-center justify-center py-5"
-            >
-              {isFetchingNextPage && (
-                <Loader text="Loading more products..." />
-              )}
-            </div>
-          )}
+        {/* Infinite Scroll */}
+        {!isLoading && !isError && hasNextPage && (
+          <div
+            ref={observerRef}
+            className="flex min-h-20 items-center justify-center py-5"
+          >
+            {isFetchingNextPage && (
+              <Loader text="Loading more products..." />
+            )}
+          </div>
+        )}
 
-          {/* End of Products */}
-          {!isLoading && !isError && !hasNextPage && products.length > 0 && (
-            <p className="py-6 text-center text-sm text-gray-400">
-              You've reached the end of all products.
+        {/* End */}
+        {!isLoading &&
+          !isError &&
+          !hasNextPage &&
+          products.length > 0 && (
+            <p className="py-3 text-center text-xs font-medium text-gray-400">
+              You've reached the end of our collection.
             </p>
           )}
+      </section>
 
-
-        </section>
-      </div>
-
-      {/* Mobile & Tablet Filter Drawer */}
+      {/* Mobile Filter Drawer */}
       <div
         className={`fixed inset-0 z-100 lg:hidden ${isFilterOpen ? "visible" : "invisible"
           }`}
       >
+
         {/* Overlay */}
         <div
-          onClick={closeFilter}
-          className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${isFilterOpen ? "opacity-100" : "opacity-0"
+          onClick={() => setIsFilterOpen(false)}
+          className={`absolute inset-0 bg-[#061336]/50 backdrop-blur-sm transition-opacity duration-300 ${isFilterOpen ? "opacity-100" : "opacity-0"
             }`}
         />
 
         {/* Drawer */}
         <div
-          className={`absolute bottom-0 left-0 w-full rounded-t-2xl bg-white shadow-2xl transition-transform duration-300 ease-out ${isFilterOpen ? "translate-y-0" : "translate-y-full"
+          className={`absolute bottom-0 left-0 max-h-[90vh] w-full rounded-t-2xl bg-white shadow-2xl transition-transform duration-300 ${isFilterOpen ? "translate-y-0" : "translate-y-full"
             }`}
         >
+
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <div className="flex items-center gap-2">
-              <MdTune className="text-xl text-[#015BFA]" />
-
-              <h2 className="text-lg font-semibold text-[#061336]">
-                Filters
-              </h2>
-            </div>
-
             <div className="flex items-center gap-3">
-              <Button
-                onClick={clearFilters}
-                text="Clear All"
-                variant="transparent"
-                className="text-sm font-medium text-[#015BFA]"
-              />
+              <div className="rounded-md bg-blue-50 p-2 text-[#015BFA]">
+                <MdTune size={21} />
+              </div>
 
-              <Button
-                onClick={closeFilter}
-                icon={MdClose}
-                iconSize={30}
-                variant="transparent"
-                className="h-9 w-9"
-              />
+              <div>
+                <h2 className="font-bold text-[#061336]">
+                  Filters
+                </h2>
+
+                <p className="text-xs text-gray-500">
+                  Refine your product search
+                </p>
+              </div>
             </div>
+
+            <Button
+              icon={MdClose}
+              variant="transparent"
+              onClick={() => setIsFilterOpen(false)}
+              className="rounded-md bg-gray-100 p-2 text-gray-600 transition hover:bg-gray-200"
+            />
           </div>
 
           {/* Drawer Body */}
-          <div className="max-h-[65vh] space-y-5 overflow-y-auto px-5 py-5">
+          <div className="max-h-[60vh] overflow-y-auto px-5 py-5">
             {renderFilters()}
           </div>
 
           {/* Drawer Footer */}
-          <div className="border-t border-gray-100 p-5">
+          <div className="flex gap-3 border-t border-gray-100 p-5">
+            <Button
+              text="Clear All"
+              variant="outline"
+              onClick={clearFilters}
+              className="flex-1"
+            />
+
             <Button
               text="Show Products"
-              onClick={closeFilter}
-              className="w-full py-3.5"
+              onClick={() => setIsFilterOpen(false)}
+              className="flex-1"
             />
           </div>
         </div>

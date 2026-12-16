@@ -1,11 +1,19 @@
 import React, { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-
-// icons 
 import {
-  ArrowLeft, MapPin, Package, ShieldCheck, CreditCard, Truck, ShoppingBag, CheckCircle2,
-  Loader2, Lock, Pencil, AlertCircle
+  ArrowLeft,
+  MapPin,
+  Package,
+  ShieldCheck,
+  CreditCard,
+  Truck,
+  ShoppingBag,
+  CheckCircle2,
+  Loader2,
+  Lock,
+  Pencil,
+  AlertCircle,
 } from "lucide-react";
 
 // hooks
@@ -38,9 +46,18 @@ const loadRazorpay = () => {
 };
 
 const CheckoutPage = () => {
-
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // Buy Now data
+  const buyNow = location.state?.buyNow === true;
+  const selectedProduct = location.state?.product;
+  const selectedQuantity = Math.max(
+    1,
+    Number(location.state?.quantity) || 1
+  );
+
+  // hooks
   const { data: userData } = useCurrentUser();
   const { data: cartData, isLoading: cartLoading } = useCart();
 
@@ -49,12 +66,21 @@ const CheckoutPage = () => {
 
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // user data
   const user = userData?.user || userData?.data?.user || userData;
   const cart = cartData?.cart || cartData?.data?.cart || cartData;
-  const items = cart?.items || [];
+  const cartItems = cart?.items || [];
+
+  // checkout items
+  const items = buyNow
+    ? selectedProduct
+      ? [{ product: selectedProduct, quantity: selectedQuantity }]
+      : []
+    : cartItems;
 
   const address = user?.address;
 
+  // order summary
   const orderSummary = useMemo(() => {
     const subtotal = items.reduce((total, item) => {
       const product = item.product;
@@ -63,7 +89,7 @@ const CheckoutPage = () => {
 
       const price =
         product.discountPrice != null &&
-          product.discountPrice < product.price
+        product.discountPrice < product.price
           ? product.discountPrice
           : product.price;
 
@@ -77,18 +103,36 @@ const CheckoutPage = () => {
       subtotal,
       shipping,
       discount,
-      total: subtotal + shipping - discount
+      total: subtotal + shipping - discount,
     };
   }, [items]);
 
+  // payment handler
   const handlePayment = async () => {
-    if (!address?.street || !address?.city || !address?.state || !address?.pincode) {
+    if (
+      !address?.street ||
+      !address?.city ||
+      !address?.state ||
+      !address?.pincode
+    ) {
       toastify.error("Please update your delivery address");
       return;
     }
 
     if (!items.length) {
-      toastify.error("Your cart is empty");
+      toastify.error(
+        buyNow ? "Product information is missing" : "Your cart is empty"
+      );
+      return;
+    }
+
+    if (items.some((item) => !item.product?._id || item.quantity < 1)) {
+      toastify.error("Invalid product information");
+      return;
+    }
+
+    if (items.some((item) => item.product.stock < item.quantity)) {
+      toastify.error("One or more products have insufficient stock");
       return;
     }
 
@@ -103,7 +147,15 @@ const CheckoutPage = () => {
         return;
       }
 
-      const response = await createOrder.mutateAsync();
+      // Create Razorpay order
+      const response = await createOrder.mutateAsync({
+        orderType: buyNow ? "buyNow" : "cart",
+        items: items.map((item) => ({
+          product: item.product._id,
+          quantity: item.quantity,
+        })),
+      });
+
       const razorpay = response?.razorpay;
 
       if (!razorpay?.orderId || !razorpay?.key) {
@@ -115,22 +167,24 @@ const CheckoutPage = () => {
         amount: razorpay.amount,
         currency: razorpay.currency,
         name: "TechMarket",
-        description: "Purchase from TechMarket",
+        description: buyNow
+          ? `Purchase ${selectedProduct.name}`
+          : "Purchase from TechMarket",
         order_id: razorpay.orderId,
         prefill: {
           name: user?.name || "",
           email: user?.email || "",
-          contact: user?.mobile || ""
+          contact: user?.mobile || "",
         },
         theme: {
-          color: "#015BFA"
+          color: "#015BFA",
         },
         handler: async (paymentResponse) => {
           try {
             const verificationResponse = await verifyPayment.mutateAsync({
               razorpay_order_id: paymentResponse.razorpay_order_id,
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
-              razorpay_signature: paymentResponse.razorpay_signature
+              razorpay_signature: paymentResponse.razorpay_signature,
             });
 
             toastify.success("Payment successful! Your order is confirmed.");
@@ -138,13 +192,13 @@ const CheckoutPage = () => {
             navigate("/order-success", {
               replace: true,
               state: {
-                order: verificationResponse?.order
-              }
+                order: verificationResponse?.order,
+              },
             });
           } catch (error) {
             toastify.error(
               error?.response?.data?.message ||
-              "Payment verification failed. Please contact support."
+                "Payment verification failed. Please contact support."
             );
             setIsProcessing(false);
           }
@@ -153,8 +207,8 @@ const CheckoutPage = () => {
           ondismiss: () => {
             setIsProcessing(false);
             toastify.info("Payment cancelled");
-          }
-        }
+          },
+        },
       };
 
       const paymentObject = new window.Razorpay(options);
@@ -170,14 +224,15 @@ const CheckoutPage = () => {
     } catch (error) {
       toastify.error(
         error?.response?.data?.message ||
-        error?.message ||
-        "Unable to initiate payment"
+          error?.message ||
+          "Unable to initiate payment"
       );
       setIsProcessing(false);
     }
   };
 
-  if (cartLoading) {
+  // loading
+  if (!buyNow && cartLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-9 w-9 animate-spin text-[#015BFA]" />
@@ -185,6 +240,7 @@ const CheckoutPage = () => {
     );
   }
 
+  // empty checkout
   if (!items.length) {
     return (
       <Container>
@@ -192,12 +248,17 @@ const CheckoutPage = () => {
           <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-blue-50">
             <ShoppingBag size={35} className="text-[#015BFA]" />
           </div>
+
           <h2 className="text-2xl font-bold text-[#061336]">
-            Your cart is empty
+            {buyNow ? "Product not found" : "Your cart is empty"}
           </h2>
+
           <p className="mt-2 text-gray-500">
-            Add some products before proceeding to checkout.
+            {buyNow
+              ? "Please select a product before proceeding to checkout."
+              : "Add some products before proceeding to checkout."}
           </p>
+
           <Link
             to="/shop"
             className="mt-6 rounded-xl bg-linear-to-r from-[#015BFA] to-[#3b9bfc] px-7 py-3 font-semibold text-white transition hover:shadow-lg"
@@ -211,39 +272,43 @@ const CheckoutPage = () => {
 
   return (
     <div className="space-y-5">
-
+      {/* Header */}
       <div className="mb-8 mt-3">
         <Link
-          to="/cart"
+          to={
+            buyNow
+              ? `/products/${selectedProduct?.slug || ""}`
+              : "/cart"
+          }
           className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#015BFA]"
         >
           <ArrowLeft size={17} />
-          Back to Cart
+          {buyNow ? "Back to Product" : "Back to Cart"}
         </Link>
 
         <h1 className="text-2xl font-bold text-[#061336] sm:text-3xl">
           Checkout
         </h1>
+
         <p className="mt-2 text-sm text-gray-500">
           Complete your delivery details and place your order.
         </p>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-
         <div className="space-y-5 lg:col-span-2">
-
           {/* Delivery Address */}
           <motion.section
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-md border border-gray-100 bg-white shadow-sm p-3 md:p-5"
+            className="rounded-md border border-gray-100 bg-white p-3 shadow-sm md:p-5"
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
                   <MapPin size={21} />
                 </div>
+
                 <div>
                   <h2 className="font-bold text-[#061336]">
                     Delivery Address
@@ -293,9 +358,11 @@ const CheckoutPage = () => {
                     Delivery address is missing
                   </span>
                 </div>
+
                 <p className="mt-2 text-sm text-gray-600">
                   Please add your delivery address before continuing.
                 </p>
+
                 <Link
                   to="/account/profile"
                   className="mt-3 inline-block text-sm font-semibold text-[#015BFA]"
@@ -313,16 +380,17 @@ const CheckoutPage = () => {
             transition={{ delay: 0.1 }}
             className="rounded-md border border-gray-100 bg-white p-3 shadow-sm md:p-5"
           >
-            <div className="mb-3 md:mt-4 flex items-center gap-3">
+            <div className="mb-4 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
                 <Package size={21} />
               </div>
+
               <div>
                 <h2 className="font-bold text-[#061336]">
                   Order Items
                 </h2>
                 <p className="text-xs text-gray-400">
-                  {items.length} different products
+                  {items.length} different {items.length === 1 ? "product" : "products"}
                 </p>
               </div>
             </div>
@@ -335,7 +403,7 @@ const CheckoutPage = () => {
 
                 const price =
                   product.discountPrice != null &&
-                    product.discountPrice < product.price
+                  product.discountPrice < product.price
                     ? product.discountPrice
                     : product.price;
 
@@ -344,8 +412,7 @@ const CheckoutPage = () => {
                     key={product._id || index}
                     className="flex gap-4 py-5 first:pt-0 last:pb-0"
                   >
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden
-                     rounded-md bg-gray-50 border border-gray-100">
+                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-100 bg-gray-50">
                       <Image
                         src={product.images?.[0]?.url}
                         alt={product.name}
@@ -356,21 +423,23 @@ const CheckoutPage = () => {
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div>
                         <h3 className="line-clamp-2 text-sm font-semibold text-[#061336] sm:text-base">
-                          {product?.name}
+                          {product.name}
                         </h3>
+
                         <p className="mt-1 text-xs text-gray-400">
                           {product.brand}
                         </p>
-                        <div className="flex items-end justify-between gap-2 mt-2">
+
+                        <div className="mt-2 flex items-end justify-between gap-2">
                           <span className="text-sm text-gray-500">
                             Qty: {item.quantity}
                           </span>
+
                           <span className="font-bold text-[#061336]">
                             {formatCurrency(price * item.quantity)}
                           </span>
                         </div>
                       </div>
-
                     </div>
                   </div>
                 );
@@ -389,6 +458,7 @@ const CheckoutPage = () => {
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-blue-50 text-[#015BFA]">
                 <CreditCard size={21} />
               </div>
+
               <div>
                 <h2 className="font-bold text-[#061336]">
                   Payment Method
@@ -399,18 +469,21 @@ const CheckoutPage = () => {
               </div>
             </div>
 
-            <div className="mt-3 md:mt-5 flex items-center gap-3 rounded-md border border-[#015BFA]/30 bg-blue-50/40 p-4">
+            <div className="mt-4 flex items-center gap-3 rounded-md border border-[#015BFA]/30 bg-blue-50/40 p-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#015BFA] shadow-sm">
                 <ShieldCheck size={22} />
               </div>
+
               <div className="flex-1">
                 <h3 className="text-sm font-semibold text-[#061336]">
                   Razorpay Secure Payment
                 </h3>
+
                 <p className="mt-1 text-xs text-gray-500">
                   UPI, Credit Card, Debit Card and Net Banking
                 </p>
               </div>
+
               <CheckCircle2 size={19} className="text-green-600" />
             </div>
           </motion.section>
@@ -435,6 +508,7 @@ const CheckoutPage = () => {
               <span className="text-gray-500">
                 Subtotal ({items.length} items)
               </span>
+
               <span className="font-semibold text-[#061336]">
                 {formatCurrency(orderSummary.subtotal)}
               </span>
@@ -444,6 +518,7 @@ const CheckoutPage = () => {
               <span className="text-gray-500">
                 Shipping
               </span>
+
               <span className="font-semibold text-green-600">
                 {orderSummary.shipping === 0
                   ? "FREE"
@@ -455,6 +530,7 @@ const CheckoutPage = () => {
               <span className="text-gray-500">
                 Discount
               </span>
+
               <span className="font-semibold text-green-600">
                 -{formatCurrency(orderSummary.discount)}
               </span>
@@ -465,6 +541,7 @@ const CheckoutPage = () => {
             <span className="font-bold text-[#061336]">
               Total Amount
             </span>
+
             <span className="text-2xl font-bold text-[#015BFA]">
               {formatCurrency(orderSummary.total)}
             </span>
@@ -476,12 +553,17 @@ const CheckoutPage = () => {
             onClick={handlePayment}
             icon={Lock}
             text="Place Order"
-            loading={isProcessing || createOrder.isPending || verifyPayment.isPending}
+            loading={
+              isProcessing ||
+              createOrder.isPending ||
+              verifyPayment.isPending
+            }
             disabled={
               isProcessing ||
               createOrder.isPending ||
               verifyPayment.isPending ||
-              !address?.street
+              !address?.street ||
+              !items.length
             }
             className="flex w-full items-center justify-center gap-2 rounded-md bg-linear-to-l from-[#015BFA] to-[#3b9bfc] px-5 py-3.5 font-semibold text-white transition hover:from-[#061336] hover:to-[#015BFA] disabled:cursor-not-allowed disabled:opacity-50"
           />
@@ -496,19 +578,19 @@ const CheckoutPage = () => {
               <Truck size={16} className="text-[#015BFA]" />
               Free shipping on your order
             </div>
+
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <ShieldCheck size={16} className="text-[#015BFA]" />
               Secure payment protection
             </div>
+
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <Package size={16} className="text-[#015BFA]" />
               Quality products from TechMarket
             </div>
           </div>
         </motion.aside>
-
       </div>
-
     </div>
   );
 };
