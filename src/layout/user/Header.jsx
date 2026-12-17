@@ -63,7 +63,9 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 left-0 z-50 bg-white">
+
       <div className="mx-auto w-full max-w-360 px-2 md:px-6 lg:px-8">
+
         <div className="flex h-18 items-center justify-between gap-5 border-b border-gray-200 lg:border-none">
           <Link to="/">
             <Image
@@ -77,7 +79,9 @@ const Header = () => {
           <div className="hidden max-w-xl flex-1 lg:flex">
             <Input
               type="search"
+              readOnly={true}
               placeholder="Search products, brands and more..."
+              onClick = { () => navigate("/shop")}
             />
           </div>
 

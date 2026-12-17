@@ -5,7 +5,8 @@ import { motion } from "motion/react";
 // icons
 import {
   MdShoppingCart, MdAdd, MdRemove, MdDeleteOutline, MdArrowBack, MdShoppingBag,
-  MdLocalShipping, MdSecurity, MdClose
+  MdLocalShipping, MdSecurity, MdClose,
+  MdPerson
 } from "react-icons/md";
 import { toast } from "react-toastify";
 
@@ -16,6 +17,7 @@ import EmptyState from "../../components/EmptyState";
 
 // Hooks
 import { useCart, useRemoveFromCart, useUpdateCartQuantity, useClearCart } from "../../hooks/user/useCart";
+import { useCurrentUser } from "../../hooks/useAuth";
 
 // Utils
 import { formatCurrency } from "../../utils/formatters";
@@ -30,7 +32,27 @@ const CartPage = () => {
 
   const { openModal, closeModal, setActionLoading } = useModalStore();
 
-  const { data: cart, isLoading, isError, error } = useCart();
+  const { data: user, } = useCurrentUser();
+
+  if (!user) {
+    return (
+      <EmptyState
+        icon={MdPerson}
+        title="Login Reuired"
+        description="Plase login to add to cart use"
+        variant="primary"
+        action={
+          <Button
+            onClick={() => navigate("/login")}
+            text="Login"
+            className="rounded-md bg-blue-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+          />
+        }
+      />
+    )
+  }
+
+  const { data: cart, isLoading, isError, error,refetch } = useCart();
   const removeMutation = useRemoveFromCart();
   const updateMutation = useUpdateCartQuantity();
   const { mutate: clearCart, isPending: isClearing } = useClearCart();
@@ -164,17 +186,15 @@ const CartPage = () => {
     return (
       <EmptyState
         title="Unable to Load Cart"
-        description={
-          "Something went wrong while fetching your cart."
-        }
+        description={"Something went wrong while fetching your cart."}
         variant="danger"
         size="lg"
         // className="min-h-[50vh]"
         action={
           <Button
-            onClick={() => navigate("/")}
+            onClick={() => refetch}
             text="Try Again"
-            className="rounded-md bg-[#015BFA] px-6 py-2 text-sm font-semibold text-white transition hover:bg-[#061336]"
+            className="rounded-md bg-blue-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
           />
         }
       />
@@ -206,7 +226,7 @@ const CartPage = () => {
   }
 
   return (
-    <div className="">
+    <div className="space-y-5">
 
       {/* Page Heading */}
       <motion.div

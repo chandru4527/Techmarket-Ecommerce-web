@@ -172,7 +172,7 @@ const Categories = () => {
             ),
             action: {
                 label: "Update",
-                variant: "themeDark",
+                variant: "success",
                 loadingText: "Updating...",
             },
         });

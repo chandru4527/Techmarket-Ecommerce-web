@@ -273,7 +273,7 @@ const LoginPage = () => {
                 />
 
                 <Link
-                  to="/forgot-password"
+                  // to="/forgot-password"
                   className="font-semibold text-[#015BFA] transition hover:text-[#00A8FF]"
                 >
                   Forgot Password?
