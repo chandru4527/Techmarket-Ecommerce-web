@@ -132,7 +132,7 @@ const ProductImageUpload = ({
                     }
                 }}
                 disabled={loading || value.length >= maxAllowed}
-                className={`relative flex w-full flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-6 text-center transition sm:py-8 ${dragging
+                className={`relative flex w-full flex-col items-center justify-center rounded-md border-2 border-dashed px-4 py-6 text-center transition sm:py-8 cursor-pointer ${dragging
                     ? "border-blue-600 bg-blue-600/5"
                     : "border-gray-300 hover:border-blue-600 hover:bg-gray-50"
                     } disabled:cursor-not-allowed disabled:opacity-60`}
