@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useInView } from "react-intersection-observer";
-import { useDebounce } from "use-debounce";
+import { useDebouncedCallback } from "use-debounce";
 
 // icons
 import {
@@ -21,17 +21,11 @@ import ProductCard from "../../components/pages/ProductCard";
 import { useAllProducts, useCategories } from "../../hooks/user/useShop";
 
 const Shop = () => {
-
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-
   const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
   const [brandInput, setBrandInput] = useState(searchParams.get("brand") || "");
-
-  // Debounce
-  const [debouncedSearch] = useDebounce(searchInput, 450);
-  const [debouncedBrand] = useDebounce(brandInput, 450);
 
   // URL Filters
   const search = searchParams.get("search") || "";
@@ -43,20 +37,33 @@ const Shop = () => {
   // Update Filters
   const updateFilter = useCallback(
     (key, value) => {
-      const params = new URLSearchParams(searchParams);
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev);
 
-      if (value) {
-        params.set(key, value);
-      } else {
-        params.delete(key);
-      }
+        if (value) {
+          params.set(key, value);
+        } else {
+          params.delete(key);
+        }
 
-      params.delete("page");
-      setSearchParams(params);
+        params.delete("page");
+        return params;
+      });
     },
-    [searchParams, setSearchParams]
+    [setSearchParams]
   );
 
+  // Debounced Search
+  const debouncedSearch = useDebouncedCallback((value) => {
+    updateFilter("search", value.trim());
+  }, 450);
+
+  // Debounced Brand
+  const debouncedBrand = useDebouncedCallback((value) => {
+    updateFilter("brand", value.trim());
+  }, 500);
+
+  // Drawer Scroll Lock
   useEffect(() => {
     document.body.style.overflow = isFilterOpen ? "hidden" : "";
 
@@ -65,32 +72,11 @@ const Shop = () => {
     };
   }, [isFilterOpen]);
 
-  // Debounced Search
-  useEffect(() => {
-    const value = debouncedSearch.trim();
-
-    if (value !== search) {
-      updateFilter("search", value);
-    }
-  }, [debouncedSearch, search, updateFilter]);
-
-  // Debounced Brand
-  useEffect(() => {
-    const value = debouncedBrand.trim();
-
-    if (value !== brand) {
-      updateFilter("brand", value);
-    }
-  }, [debouncedBrand, brand, updateFilter]);
-
-  // Sync Inputs With URL
-  useEffect(() => {
-    setSearchInput(search);
-    setBrandInput(brand);
-  }, [search, brand]);
-
   // Clear Filters
   const clearFilters = () => {
+    debouncedSearch.cancel();
+    debouncedBrand.cancel();
+
     setSearchInput("");
     setBrandInput("");
     setSearchParams({});
@@ -122,10 +108,9 @@ const Shop = () => {
   const { data: categoryData } = useCategories();
 
   // Products
-  const products =
-    productData?.pages?.flatMap(
-      (page) => page?.result?.products || []
-    ) || [];
+  const products = productData?.pages?.flatMap(
+    (page) => page?.result?.products || []
+  ) || [];
 
   // Categories
   const categories = categoryData?.result || [];
@@ -158,9 +143,7 @@ const Shop = () => {
     sort !== "newest" ? sort : "",
   ].filter(Boolean).length;
 
-  const hasActiveFilters = Boolean(
-    search || category || brand || maxPrice
-  );
+  const hasActiveFilters = Boolean(search || category || brand || maxPrice);
 
   // Infinite Scroll
   const { ref: observerRef } = useInView({
@@ -172,18 +155,36 @@ const Shop = () => {
     },
   });
 
+  // Search Change
+  const handleSearchChange = (value) => {
+    setSearchInput(value);
+    debouncedSearch(value);
+  };
+
+  // Brand Change
+  const handleBrandChange = (value) => {
+    setBrandInput(value);
+    debouncedBrand(value);
+  };
+
+  // Category Badge Click
+  const handleCategoryClick = (value) => {
+    updateFilter("category", value);
+  };
+
   // Filter Content
   const renderFilters = () => (
-    <div className="space-y-4">
 
+    <div className="space-y-5">
       {/* Search */}
       <Input
         label="Search Products"
         type="search"
         value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
+        onChange={(e) => handleSearchChange(e.target.value)}
         placeholder="Search products..."
       />
+
       {/* Category */}
       <Select
         label="Category"
@@ -193,6 +194,7 @@ const Shop = () => {
         value={category}
         options={categoryOptions}
         onChange={(e) => updateFilter("category", e.target.value)}
+        placeholder="Select Category"
       />
 
       {/* Brand */}
@@ -200,10 +202,9 @@ const Shop = () => {
         label="Brand"
         type="search"
         value={brandInput}
-        onChange={(e) => setBrandInput(e.target.value)}
+        onChange={(e) => handleBrandChange(e.target.value)}
         placeholder="Search brand..."
       />
-
 
       {/* Maximum Price */}
       <Select
@@ -231,7 +232,6 @@ const Shop = () => {
         options={sortOptions}
         onChange={(e) => updateFilter("sort", e.target.value)}
       />
-
     </div>
   );
 
@@ -239,46 +239,91 @@ const Shop = () => {
     <div className="space-y-5">
 
       {/* Shop Heading */}
-      <section>
-        <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#015BFA]">
-          <MdShoppingBag size={17} />
-          TechMarket Store
+      <section className="relative overflow-hidden rounded-md border border-blue-100 bg-linear-to-r from-slate-50 to-blue-50 px-5 py-5 md:px-10 md:py-7 lg:px-10">
+
+        <div className="relative z-10">
+          <span className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#015BFA]">
+            TechMarket Collection
+          </span>
+
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#061336] md:text-4xl lg:text-4xl">
+            Explore the world of
+            <span className="ml-2 text-[#015BFA]">technology.</span>
+          </h1>
+
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
+            Discover innovative gadgets, trusted brands and the latest
+            technology — all in one place.
+          </p>
         </div>
 
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#061336] sm:text-4xl lg:text-5xl">
-          Explore Products
-        </h1>
-
-        <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500 sm:text-base">
-          Discover the latest technology, explore top brands
-          and find the perfect products for your everyday needs.
-        </p>
+        <div className="pointer-events-none absolute -right-5 -top-10 select-none text-[150px] font-black leading-none
+         text-[#015BFA]/4 sm:text-[190px]">
+          TM
+        </div>
       </section>
 
-      {/* Desktop Search & Filter Toolbar */}
+      {/* Category Badges */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[#061336]">
+            Browse Categories
+          </h2>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <button
+            onClick={() => handleCategoryClick("")}
+            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition cursor-pointer ${!category
+              ? "border-[#015BFA] bg-[#015BFA] text-white"
+              : "border-gray-200 bg-white text-gray-600 hover:border-[#015BFA] hover:text-[#015BFA]"
+              }`}
+          >
+            All Products
+          </button>
+
+          {categories?.slice(0,7).map((item) => {
+            const value = item.slug || item._id;
+            const isActive = category === value;
+
+            return (
+              <button
+                key={item._id}
+                onClick={() => handleCategoryClick(value)}
+                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition cursor-pointer ${isActive
+                  ? "border-[#015BFA] bg-[#015BFA] text-white"
+                  : "border-gray-200 bg-white text-gray-600 hover:border-[#015BFA] hover:text-[#015BFA]"
+                  }`}
+              >
+                {item.name}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Search & Filters */}
       <section className="space-y-4">
-
+        {/* Desktop Toolbar */}
         <div className="hidden grid-cols-1 gap-3 md:grid-cols-2 lg:grid lg:grid-cols-[minmax(200px,1fr)_190px_190px]">
-
-          {/* Search */}
           <Input
             type="search"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search products..."
           />
 
           {/* Category */}
           <Select
+            placeholder="Select Category"
             icon={MdOutlineCategory}
             iconClassName="text-blue-600"
-            name="category"
+            name="mobileCategory"
             value={category}
             options={categoryOptions}
             onChange={(e) => updateFilter("category", e.target.value)}
           />
 
-          {/* Sort */}
           <Select
             name="sort"
             icon={MdSort}
@@ -293,7 +338,7 @@ const Shop = () => {
         <div className="lg:hidden">
           <button
             onClick={() => setIsFilterOpen(true)}
-            className="relative flex w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#061336] transition hover:border-[#015BFA] hover:text-[#015BFA]"
+            className="relative flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-[#061336] transition hover:border-[#015BFA] hover:text-[#015BFA]"
           >
             <MdFilterList size={20} />
             Filters
@@ -315,8 +360,12 @@ const Shop = () => {
 
             {search && (
               <button
-                onClick={() => setSearchInput("")}
-                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+                onClick={() => {
+                  debouncedSearch.cancel();
+                  setSearchInput("");
+                  updateFilter("search", "");
+                }}
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
               >
                 {search}
                 <MdClose size={15} />
@@ -326,7 +375,7 @@ const Shop = () => {
             {category && (
               <button
                 onClick={() => updateFilter("category", "")}
-                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
               >
                 {categories.find(
                   (item) => (item.slug || item._id) === category
@@ -337,8 +386,12 @@ const Shop = () => {
 
             {brand && (
               <button
-                onClick={() => setBrandInput("")}
-                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+                onClick={() => {
+                  debouncedBrand.cancel();
+                  setBrandInput("");
+                  updateFilter("brand", "");
+                }}
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
               >
                 Brand: {brand}
                 <MdClose size={15} />
@@ -348,7 +401,7 @@ const Shop = () => {
             {maxPrice && (
               <button
                 onClick={() => updateFilter("maxPrice", "")}
-                className="flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-[#015BFA]"
               >
                 Under ₹{Number(maxPrice).toLocaleString("en-IN")}
                 <MdClose size={15} />
@@ -357,7 +410,7 @@ const Shop = () => {
 
             <button
               onClick={clearFilters}
-              className="text-xs font-semibold text-gray-500 underline underline-offset-2 transition hover:text-red-500"
+              className="cursor-pointer text-xs font-semibold text-gray-500 underline underline-offset-2 transition hover:text-red-500"
             >
               Clear all
             </button>
@@ -367,7 +420,6 @@ const Shop = () => {
 
       {/* Products Section */}
       <section className="space-y-5">
-
         {/* Error */}
         {isError && !isLoading && (
           <EmptyState
@@ -386,14 +438,10 @@ const Shop = () => {
 
         {/* Product Grid */}
         {!isError && (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-4 lg:grid-cols-5 lg:gap-5">
-
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 lg:gap-5">
             {isLoading && products.length === 0
               ? Array.from({ length: 15 }).map((_, index) => (
-                <ProductCard
-                  key={index}
-                  loading={true}
-                />
+                <ProductCard key={index} loading={true} />
               ))
               : products.map((product) => (
                 <ProductCard
@@ -401,28 +449,25 @@ const Shop = () => {
                   product={product}
                 />
               ))}
-
           </div>
         )}
 
         {/* Empty State */}
         {!isLoading && !isError && products.length === 0 && (
-          <div className="rounded-md border border-gray-100 bg-white px-4 py-12">
-            <EmptyState
-              icon={MdInventory2}
-              iconClassName="text-blue-600"
-              title="No Products Found"
-              description="Try changing your search or removing some filters to discover more products."
-              size="lg"
-              action={
-                <Button
-                  text="Clear Filters"
-                  icon={MdRefresh}
-                  onClick={clearFilters}
-                />
-              }
-            />
-          </div>
+          <EmptyState
+            icon={MdInventory2}
+            iconClassName="text-blue-600"
+            title="No Products Found"
+            description="Try changing your search or removing some filters to discover more products."
+            size="lg"
+            action={
+              <Button
+                text="Clear Filters"
+                icon={MdRefresh}
+                onClick={clearFilters}
+              />
+            }
+          />
         )}
 
         {/* Infinite Scroll */}
@@ -442,7 +487,7 @@ const Shop = () => {
           !isError &&
           !hasNextPage &&
           products.length > 0 && (
-            <p className="py-3 text-center text-xs font-medium text-gray-400">
+            <p className="py-2 lg:py-3 text-center text-xs font-medium text-gray-400">
               You've reached the end of our collection.
             </p>
           )}
@@ -453,7 +498,6 @@ const Shop = () => {
         className={`fixed inset-0 z-100 lg:hidden ${isFilterOpen ? "visible" : "invisible"
           }`}
       >
-
         {/* Overlay */}
         <div
           onClick={() => setIsFilterOpen(false)}
@@ -466,7 +510,6 @@ const Shop = () => {
           className={`absolute bottom-0 left-0 max-h-[90vh] w-full rounded-t-2xl bg-white shadow-2xl transition-transform duration-300 ${isFilterOpen ? "translate-y-0" : "translate-y-full"
             }`}
         >
-
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <div className="flex items-center gap-3">
@@ -487,9 +530,10 @@ const Shop = () => {
 
             <Button
               icon={MdClose}
+              iconSize={30}
               variant="transparent"
               onClick={() => setIsFilterOpen(false)}
-              className="rounded-md bg-gray-100 p-2 text-gray-600 transition hover:bg-gray-200"
+              className="rounded-md p-2 text-gray-600 transition"
             />
           </div>
 
@@ -515,6 +559,7 @@ const Shop = () => {
           </div>
         </div>
       </div>
+
     </div>
   );
 };

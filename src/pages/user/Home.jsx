@@ -62,7 +62,7 @@ const Home = () => {
 
   const products = data?.pages?.flatMap((page) => page?.result?.products || []) || [];
 
-  const isFeatured = products?.slice(0, 6) || [];
+  const isFeatured = products?.filter(item => item?.isFeatured).slice(0, 6) || [];
 
   return (
     <div className="space-y-5">

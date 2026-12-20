@@ -45,6 +45,7 @@ import About from "../pages/admin/About";
 
 // Not Found
 import NotFound from "../pages/notfound/NotFound";
+import AdminOrders from "../pages/admin/AdminOrders";
 
 const router = createBrowserRouter([
 
@@ -94,12 +95,12 @@ const router = createBrowserRouter([
         element: <TermsPage />
       },
       {
-        path:"privacy-policy",
-        element:<PrivacyPolicy/>
+        path: "privacy-policy",
+        element: <PrivacyPolicy />
       },
       {
-        path:"blog",
-        element:<Blog/>
+        path: "blog",
+        element: <Blog />
       },
       {
         path: "account",
@@ -190,6 +191,16 @@ const router = createBrowserRouter([
                 path: "products",
                 element: <Products />,
                 handle: { title: "Products Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="orders" />,
+            children: [
+              {
+                path: "orders",
+                element: <AdminOrders />,
+                handle: { title: "Orders Management" },
               },
             ],
           },
