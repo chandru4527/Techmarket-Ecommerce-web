@@ -59,7 +59,7 @@ const Contact = () => {
 
       // Connect your contact API here.
 
-      toastify.success("Form validated successfully!");
+      toastify.success("Message send successfully!");
       reset();
     } catch (error) {
       toastify.error(
@@ -70,6 +70,7 @@ const Contact = () => {
 
   return (
     <div className="space-y-5">
+
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
@@ -286,6 +287,7 @@ const Contact = () => {
           </form>
         </motion.div>
       </div>
+      
     </div>
   );
 };

@@ -4,7 +4,8 @@ import { motion } from "motion/react";
 
 // icons
 import {
-  MdArrowBack, MdShoppingCart, MdFlashOn, MdFavoriteBorder, MdFavorite, MdShare, MdAdd, MdRemove, MdCheckCircle, MdLocalShipping, MdVerifiedUser, MdReplay, MdErrorOutline, MdKeyboardArrowDown, MdOutlineSecurity
+  MdArrowBack, MdShoppingCart, MdFlashOn, MdFavoriteBorder, MdFavorite, MdShare, MdAdd, MdRemove, MdCheckCircle, MdLocalShipping, MdVerifiedUser, MdReplay, MdErrorOutline, MdKeyboardArrowDown, MdOutlineSecurity,
+  MdInventory2
 } from "react-icons/md";
 
 // components
@@ -18,6 +19,7 @@ import ProductCard from "../../components/pages/ProductCard";
 import { useSingleProduct, useAllProducts } from "../../hooks/user/useShop";
 import { useAddToCart } from "../../hooks/user/useCart";
 import { useCurrentUser } from "../../hooks/useAuth";
+import { useToggleWishlist, useWishlist } from "../../hooks/user/useWishlist";
 
 // utils
 import { formatCurrency } from "../../utils/formatters";
@@ -31,14 +33,23 @@ const ProductDetails = () => {
   const { data, isLoading, isError, error } = useSingleProduct(slug);
   const { data: user, } = useCurrentUser();
 
-
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+
+  const { mutate: onToggle, isPending: isWishlisting } = useToggleWishlist();
+  const { data: wishlistData } = useWishlist();
 
   const product = data?.result?.result || data?.result || data?.product || {};
 
   const { mutate: addToCart, isPending: isAdding } = useAddToCart();
+
+
+  const wishlist = wishlistData?.result || [];
+
+  const isWishlisted = wishlist.some(
+    (item) => item._id === product?._id
+  );
+
 
   const { data: relatedData, isLoading: relatedLoading } = useAllProducts(
     { category: product?.category?.slug || "" },
@@ -129,6 +140,26 @@ const ProductDetails = () => {
         product,
         quantity,
       },
+    });
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      toastify.error("Please login first to add products to your wishlist.");
+      return;
+    }
+
+    if (isWishlisting) return;
+
+    onToggle(product._id, {
+      onSuccess: (data) => {
+        toastify.success(data.message);
+      },
+      onError: (error) => {
+        toastify.error(
+          error?.response?.data?.message || "Failed to update wishlist."
+        );
+      }
     });
   };
 
@@ -290,7 +321,7 @@ const ProductDetails = () => {
 
             <button
               type="button"
-              onClick={() => setIsWishlisted(!isWishlisted)}
+              onClick={handleWishlist}
               className="absolute right-6 top-6 z-10 rounded-full bg-white p-2.5 text-[#061336] shadow-md transition hover:text-red-500 cursor-pointer"
               aria-label="Toggle wishlist"
             >
@@ -458,7 +489,8 @@ const ProductDetails = () => {
                   type="button"
                   onClick={() => handleQuantity("decrease")}
                   disabled={quantity <= 1}
-                  className="p-3 text-[#061336] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="p-3 text-[#061336] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40
+                  cursor-pointer"
                 >
                   <MdRemove size={18} />
                 </button>
@@ -471,7 +503,8 @@ const ProductDetails = () => {
                   type="button"
                   onClick={() => handleQuantity("increase")}
                   disabled={quantity >= product.stock}
-                  className="p-3 text-[#061336] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="p-3 text-[#061336] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40
+                  cursor-pointer"
                 >
                   <MdAdd size={18} />
                 </button>
@@ -480,7 +513,7 @@ const ProductDetails = () => {
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-gray-600 transition hover:border-[#015BFA] hover:text-[#015BFA]"
+                className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-3 text-sm font-medium text-gray-600 transition hover:border-[#015BFA] hover:text-[#015BFA] cursor-pointer"
               >
                 <MdShare size={18} />
                 Share
@@ -628,9 +661,9 @@ const ProductDetails = () => {
                   Detailed information about product features and specifications.
                 </p>
               </div>
-              <span className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#015BFA]">
+              {/* <span className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#015BFA]">
                 {Object.keys(specifications).length} Categories
-              </span>
+              </span> */}
             </div>
           </div>
 
@@ -654,16 +687,16 @@ const ProductDetails = () => {
                   <button
                     type="button"
                     onClick={() => setOpenSpec(isOpen ? "" : group)}
-                    className="flex w-full items-center gap-4 p-3 text-left"
+                    className="flex w-full items-center gap-4 p-3 text-left cursor-pointer"
                   >
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-bold text-[#061336] sm:text-base">
                         {group}
                       </h3>
-                      <p className="mt-1 text-xs text-gray-400">
+                      {/* <p className="mt-1 text-xs text-gray-400">
                         {Object.keys(details || {}).length} specifications
-                      </p>
+                      </p> */}
                     </div>
 
                     <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all ${isOpen
@@ -735,7 +768,7 @@ const ProductDetails = () => {
 
         {relatedLoading ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-            {[1, 2, 3, 4].map((item) => (
+            {[1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
                 className="animate-pulse overflow-hidden rounded-md border border-gray-100 bg-white"
@@ -751,7 +784,7 @@ const ProductDetails = () => {
             ))}
           </div>
         ) : relatedProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-5">
             {relatedProducts.map((item) => (
               <ProductCard
                 key={item._id}
@@ -760,11 +793,12 @@ const ProductDetails = () => {
             ))}
           </div>
         ) : (
-          <div className="rounded-md border border-gray-100 bg-white py-12 text-center">
-            <p className="text-sm text-gray-500">
-              No related products available right now.
-            </p>
-          </div>
+          <EmptyState
+            variant="primary"
+            icon={MdInventory2}
+            title="No Related Products Found"
+            description="We couldn't find any related products at the moment. Explore our shop to discover more products."
+          />
         )}
       </section>
 
