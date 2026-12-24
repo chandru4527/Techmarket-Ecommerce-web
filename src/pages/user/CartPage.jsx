@@ -45,7 +45,7 @@ const CartPage = () => {
           <Button
             onClick={() => navigate("/login")}
             text="Login"
-            className="rounded-md bg-blue-600 px-6 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            className="rounded-md bg-blue-600 px-6 py-2! text-sm font-semibold text-white transition hover:bg-blue-700"
           />
         }
       />

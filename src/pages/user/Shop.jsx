@@ -236,13 +236,16 @@ const Shop = () => {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
 
       {/* Shop Heading */}
-      <section className="relative overflow-hidden rounded-md border border-blue-100 bg-linear-to-r from-slate-50 to-blue-50 px-5 py-5 md:px-10 md:py-7 lg:px-10">
+      <section
+        className="relative overflow-hidden rounded-md border border-blue-100 
+      bg-linear-to-r from-slate-50 to-blue-50 px-5 py-3 md:px-10 md:py-5 lg:px-10"
+      >
 
         <div className="relative z-10">
-          <span className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#015BFA]">
+          <span className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#015BFA]">
             TechMarket Collection
           </span>
 
@@ -282,7 +285,7 @@ const Shop = () => {
             All Products
           </button>
 
-          {categories?.slice(0,7).map((item) => {
+          {categories?.slice(0, 7).map((item) => {
             const value = item.slug || item._id;
             const isActive = category === value;
 
