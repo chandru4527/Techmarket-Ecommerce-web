@@ -283,7 +283,7 @@ const Loader = ({
 
             {text && (
                 <span
-                    className={twMerge("text-xs text-gray-600", textClassName)}
+                    className={twMerge("text-xs text-gray-700", textClassName)}
                 >
                     {text}
                 </span>

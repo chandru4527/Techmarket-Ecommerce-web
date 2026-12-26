@@ -1,5 +1,5 @@
 import {
-    MdDashboard, MdGroup, MdShoppingCart, MdPerson, MdCategory, MdInfoOutline, MdNotifications,
+    MdDashboard, MdGroup, MdShoppingCart, MdPerson, MdCategory, MdInfoOutline,
     MdViewCarousel, MdCurrencyRupee, MdInventory2,
 } from "react-icons/md";
 
@@ -53,11 +53,11 @@ const MenuItems = [
                 label: "Transactions",
                 permission: "transactions",
             },
-            {
-                path: "/admin/refunds",
-                label: "Refunds",
-                permission: "refunds",
-            },
+            // {
+            //     path: "/admin/refunds",
+            //     label: "Refunds",
+            //     permission: "refunds",
+            // },
         ],
     },
     {
@@ -71,12 +71,6 @@ const MenuItems = [
         icon: MdViewCarousel,
         path: "/admin/banners",
         permission: "banners",
-    },
-    {
-        label: "Notifications",
-        icon: MdNotifications,
-        path: "/admin/notifications",
-        permission: "notifications",
     },
     {
         label: "Profile",

@@ -1,30 +1,37 @@
 import React, { useState, useEffect } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 // icons
-import { MdClose, MdExpandMore, } from "react-icons/md";
+import { MdClose, MdExpandMore, MdLogout } from "react-icons/md";
 
 // components
 import Button from "../../components/Button";
 import Image from "../../components/media/Image";
+import Confirmation from "../../modals/Confirmation";
 
 // hook
-import { useCurrentUser } from "../../hooks/useAuth";
+import { useCurrentUser, useLogout } from "../../hooks/useAuth";
 
 // theme
 import theme from '../../theme/theme';
 
 // store
 import useSidebarStore from "../../store/useSidebarStore";
+import useModalStore from "../../store/useModalStore";
+
+// utils
+import toastify from "../../utils/toastify";
 
 // menu items
 import menuItems from "./sidebarItems";
 
 const AdminSidebar = () => {
 
+  const navigate = useNavigate();
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState(null);
 
+  const { openModal, closeModal, setActionLoading } = useModalStore();
   const { isCollapsed, isMobileOpen, toggleCollapse, closeMobileSidebar, } = useSidebarStore();
 
   const mainLogo = 'https://res.cloudinary.com/dhlflr2cc/image/upload/v1794815364/logo_ryji08.png';
@@ -32,6 +39,7 @@ const AdminSidebar = () => {
 
 
   const { data: user } = useCurrentUser();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
   const isAdmin = user?.role === "admin";
   const permissions = user?.permissions || [];
@@ -88,6 +96,46 @@ const AdminSidebar = () => {
       return permissions.includes(item.permission) ? item : null;
     })
     .filter(Boolean);
+
+  // logout
+  const handleLogout = () => {
+    openModal({
+      title: "Logout",
+      icon: MdLogout,
+      content: (
+        <Confirmation
+          icon={MdLogout}
+          variant="danger"
+          title="Logout Account"
+          message="Are you sure you want to logout from Admin account?"
+        />
+      ),
+      size: "md",
+      action: {
+        label: "Logout",
+        variant: "danger",
+        loadingText: "Logging Out...",
+        onClick: async () => {
+          setActionLoading(true);
+
+          try {
+            await logout();
+            closeModal();
+            navigate("/", { replace: true });
+            toastify.success("Logged out successfully!");
+          } catch (error) {
+            toastify.error(
+              error?.response?.data?.message ||
+              error?.message ||
+              "Failed to logout. Please try again."
+            );
+          } finally {
+            setActionLoading(false);
+          }
+        },
+      },
+    });
+  };
 
   return (
     <>
@@ -247,9 +295,27 @@ const AdminSidebar = () => {
                 </div>
               );
             })}
+
+            {/* Logout Menu Item */}
+            <div className="pt-3 mt-3 border-t border-white/20">
+              <Button
+                type="button"
+                variant="transparent"
+                icon={MdLogout}
+                iconSize={21}
+                text={showText ? (isLoggingOut ? "Logging out..." : "Logout") : ""}
+                disabled={isLoggingOut}
+                onClick={handleLogout}
+                className="flex w-full items-center justify-start gap-3 rounded px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-white hover:text-red-600 disabled:opacity-60"
+              />
+            </div>
+
           </nav>
+
         </div>
+
       </aside>
+
     </>
   );
 };

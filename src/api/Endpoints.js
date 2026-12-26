@@ -17,6 +17,8 @@ const Endpoints = {
     SUB_ADMINS: "/admin/sub-admins",
     PRODUCTS_ADMIN: "/admin/products",
     ORDERS_ADMIN: "/admin/orders",
+    ADMIN_REVENUE: "/admin/revenue",
+    ADMIN_TRANSACTIONS: "/admin/transactions",
     CATEGORIES_ADMIN: "/admin/categories",
     BANNERS_ADMIN: '/admin/banners',
 

@@ -89,7 +89,7 @@ const ProductCard = ({ product = null, loading = false }) => {
                 },
                 onError: (error) => {
                     toastify.error(
-                        user ? error?.response?.data?.message || "Failed to add product to cart." : "please login first"
+                        user ? error?.response?.data?.message || "Failed to add product to cart." : "Please log in to add items to your cart."
                     );
                 }
             }
