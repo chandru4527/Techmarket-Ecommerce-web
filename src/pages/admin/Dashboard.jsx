@@ -17,7 +17,6 @@ import { useDashboard } from "../../hooks/admin/useDashboard";
 
 const Dashboard = () => {
 
-
   const { data, isLoading, isError, isFetching, error, refetch } = useDashboard();
 
   const stats = data?.stats;
@@ -52,7 +51,7 @@ const Dashboard = () => {
     },
     {
       title: "Inactive Users",
-      value: stats?.inactiveUsers || "...",
+      value: stats?.inactiveUsers || 0,
       icon: MdPersonOff,
       color: "text-orange-600",
       bg: "bg-orange-50",
@@ -93,10 +92,9 @@ const Dashboard = () => {
       growth: formatGrowth(comparison?.transactions),
       growthType: getGrowthType(comparison?.transactions),
     },
-
     {
       title: "Pending Orders",
-      value: stats?.pendingOrders || "...",
+      value: stats?.pendingOrders || 0,
       icon: MdPendingActions,
       color: "text-red-600",
       bg: "bg-red-50",
@@ -143,9 +141,6 @@ const Dashboard = () => {
           <StatCard key={index} {...stat} />
         ))}
       </div>
-
-
-
 
     </div>
   )

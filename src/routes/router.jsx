@@ -37,7 +37,9 @@ import Dashboard from "../pages/admin/Dashboard";
 import Users from "../pages/admin/Users";
 import SubAdmins from "../pages/admin/SubAdmins";
 import Products from "../pages/admin/Products";
+import AdminOrders from "../pages/admin/AdminOrders";
 import Masters from "../pages/admin/Masters";
+import Revenue from "../pages/admin/Revenue";
 import Categories from "../pages/admin/Categories";
 import Banners from "../pages/admin/Banners";
 import AdminProfile from "../pages/admin/AdminProfile";
@@ -45,7 +47,7 @@ import About from "../pages/admin/About";
 
 // Not Found
 import NotFound from "../pages/notfound/NotFound";
-import AdminOrders from "../pages/admin/AdminOrders";
+import Transactions from "../pages/admin/Transactions";
 
 const router = createBrowserRouter([
 
@@ -201,6 +203,26 @@ const router = createBrowserRouter([
                 path: "orders",
                 element: <AdminOrders />,
                 handle: { title: "Orders Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="revenue" />,
+            children: [
+              {
+                path: "revenue",
+                element: <Revenue />,
+                handle: { title: "Revenue Management" },
+              },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="transactions " />,
+            children: [
+              {
+                path: "transactions",
+                element: <Transactions />,
+                handle: { title: "Revenue Management" },
               },
             ],
           },

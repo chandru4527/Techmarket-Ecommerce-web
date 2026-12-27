@@ -25,14 +25,16 @@ const PERMISSIONS = [
     { label: "Products", value: "products" },
     { label: "Orders", value: "orders" },
     { label: "Banners", value: "banners" },
-    { label: "Coupons", value: "coupons" },
-    { label: "Reviews", value: "reviews" },
+    { label: "Profile", value: "profile" },
+    { label: "About", value: "about" },
 ];
 
 const SubAdminForm = ({ mode = "add", data = null, formId }) => {
+    
     const isEdit = mode === "edit";
 
     const { closeModal, setActionLoading } = useModalStore();
+
     const { mutate: createSubAdmin } = useCreateSubAdmin();
     const { mutate: editSubAdmin } = useEditSubAdmin();
 

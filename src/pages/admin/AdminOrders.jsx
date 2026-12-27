@@ -3,7 +3,7 @@ import { useDebounce } from "use-debounce";
 import { useSearchParams } from "react-router-dom";
 
 // icons
-import { MdShoppingBag, MdVisibility } from "react-icons/md";
+import { MdShoppingBag, } from "react-icons/md";
 
 // Components
 import Avatar from "../../components/Avatar";
@@ -132,15 +132,16 @@ const AdminOrders = () => {
 
     // View order
     const handleView = (order) => {
+        
         openModal({
             icon: MdShoppingBag,
             title: "Order Details",
             size: "lg",
             content: (
-                <div className="space-y-6">
+                <div className="space-y-5">
 
                     {/* Order Information */}
-                    <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                    <div className="rounded-md border border-gray-200 p-4 space-y-3">
                         <div className="flex items-center justify-between gap-3">
                             <h3 className="font-bold text-gray-800">
                                 Order Information
@@ -193,7 +194,7 @@ const AdminOrders = () => {
                     </div>
 
                     {/* Customer Information */}
-                    <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                    <div className="rounded-md border border-gray-200 p-4 space-y-3">
                         <h3 className="font-bold text-gray-800">
                             Customer Information
                         </h3>
@@ -221,7 +222,7 @@ const AdminOrders = () => {
                     </div>
 
                     {/* Order Items */}
-                    <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                    <div className="rounded-md border border-gray-200 p-4 space-y-3">
                         <h3 className="font-bold text-gray-800">
                             Ordered Products ({order.items?.length || 0})
                         </h3>
@@ -248,7 +249,7 @@ const AdminOrders = () => {
                     </div>
 
                     {/* Payment Information */}
-                    <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                    <div className="rounded-md border border-gray-200 p-4 space-y-3">
                         <h3 className="font-bold text-gray-800">
                             Payment Information
                         </h3>
@@ -326,7 +327,7 @@ const AdminOrders = () => {
             render: (row) => (
                 <div className="flex items-center gap-3 min-w-40">
                     <Avatar
-                        src={row.user?.profileImage}
+                        src={row?.user?.profileImage}
                         size="sm"
                     />
 
@@ -356,7 +357,7 @@ const AdminOrders = () => {
         },
         {
             key: "totalAmount",
-            header: "Total Amount",
+            header: "Amount",
             nowrap: true,
             render: (row) => (
                 <span className="font-bold text-gray-800">
@@ -413,8 +414,6 @@ const AdminOrders = () => {
                 <TableActionsButtons
                     row={row}
                     onView={handleView}
-                    onEdit={null}
-                    onDelete={null}
                 />
             ),
         },

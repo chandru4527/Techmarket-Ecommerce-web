@@ -10,7 +10,7 @@ const AdminRoute = () => {
     const { data: user, isLoading } = useCurrentUser();
 
     if (isLoading) {
-        return <Loader variant="bars" fullscreen />;
+        return <Loader variant="bars" text="Loading..." fullscreen />;
     }
 
     // Not logged in
